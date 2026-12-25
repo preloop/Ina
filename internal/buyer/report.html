@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{if .Hosted}}'self'{{else}}'unsafe-inline'{{end}}">
+<meta name="referrer" content="no-referrer">
+<title>Preloop evidence by buyer question</title>
+{{if .Hosted}}<link rel="stylesheet" href="questions.css">{{else}}<style>{{inlineCSS}}</style>{{end}}
+</head>
+<body>
+{{if .Hosted}}<a href="/assurance/">Full report and signed evidence</a>{{end}}
+<h1>Preloop evidence by buyer question</h1>
+<p class="notice" id="first-party"><strong>First-party evidence.</strong> The publisher ran its own test suites
+against one source revision and supplied this record. It is not an independent audit and it does not
+describe a deployed system. A passing test shows that the selected cases passed at that revision. It is
+not production assurance.</p>
+<dl>
+<dt>Repository</dt><dd>{{.Repo}}</dd>
+<dt>Revision</dt><dd><code>{{.SHA}}</code></dd>
+<dt>Tests recorded at</dt><dd><time datetime="{{.CheckedAt}}">{{.CheckedAt}}</time></dd>
+<dt>Suites recorded</dt><dd>{{.Recorded}} of {{.Expected}} expected for these questions:
+{{index .Counts "passed"}} passed, {{index .Counts "failed"}} failed, {{index .Counts "unknown"}} unknown</dd>
+</dl>
+{{range .Questions}}
+<section class="{{.Tone}}">
+<h2>{{.Title}}</h2>
+<p class="ask">{{.Ask}}</p>
+<p class="verdict">{{.Verdict}}</p>
+<h3>Observed</h3>
+{{if .Observations}}<ul>{{range .Observations}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>Nothing was observed for this question in this run.</p>{{end}}
+<h3>Unknown</h3>
+{{if .Unknowns}}<ul>{{range .Unknowns}}<li>{{.}}</li>{{end}}</ul>{{else}}<p>No open items were detected in the transcripts. Review the evidence needed next.</p>{{end}}
+<h3>Evidence needed next</h3>
+<ul>{{range .Needed}}<li>{{.}}</li>{{end}}</ul>
+{{if .Records}}<h3>Underlying output</h3>{{template "records" .Records}}{{end}}
+</section>
+{{end}}
+{{if .Other}}
+<section>
+<h2>Other recorded checks</h2>
+<p>These steps are in the run but do not map to a question above.</p>
+{{template "records" .Other}}
+</section>
+{{end}}
+{{if or .Findings .Limitations}}
+<section>
+<h2>Publisher notes</h2>
+{{if .Findings}}<h3>Findings</h3><ul>{{range .Findings}}<li>{{.}}</li>{{end}}</ul>{{end}}
+{{if .Limitations}}<h3>Limitations</h3><ul>{{range .Limitations}}<li>{{.}}</li>{{end}}</ul>{{end}}
+</section>
+{{end}}
+</body>
+</html>
+{{define "records"}}{{range .}}
+<details id="{{.ID}}">
+<summary>{{.Name}} <span class="status-{{.Status}}">{{.Status}}</span>{{if .Cases}} ({{.Cases}}){{end}}</summary>
+<p>Command: <code>{{.Command}}</code></p>
+<pre>{{.Output}}</pre>
+</details>
+{{end}}{{end}}

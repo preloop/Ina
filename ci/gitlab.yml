@@ -1,0 +1,42 @@
+ina-evidence:
+  stage: test
+  script:
+    - |
+      INA_ROOT="$CI_PROJECT_DIR"
+      INA_REVISION="$CI_COMMIT_SHA"
+      set -eu
+      umask 077
+      fail() { echo "Ina installation failed: $1" >&2; exit 2; }
+      [ "$(uname -s)/$(uname -m)" = Linux/x86_64 ] || fail "requires Linux x86_64"
+      for pin in "${INA_KEY_SHA256:-}" "${INA_BINARY_SHA256:-}"; do
+        case "$pin" in *[!0-9a-f]*) fail "invalid SHA-256 pin" ;; esac
+        [ "${#pin}" = 64 ] || fail "missing or invalid SHA-256 pin"
+      done
+      work=$(mktemp -d /tmp/ina.XXXXXXXX) || fail "temporary directory"
+      trap 'rm -rf "$work"' EXIT
+      cd "$work"
+      download() {
+        curl -q --proto '=https' --fail --silent --show-error --max-time 90 \
+          --max-filesize "$2" -o "$1" "https://ina.sh/downloads/$1" || fail "download $1"
+      }
+      check() {
+        [ "$(openssl dgst -sha256 -r "$2" | cut -d ' ' -f1)" = "$1" ] || fail "digest $2"
+      }
+      download public.pem 4096
+      check "$INA_KEY_SHA256" public.pem
+      download SHA256SUMS 65536
+      download SHA256SUMS.sig 64
+      openssl pkeyutl -verify -rawin -pubin -inkey public.pem -in SHA256SUMS \
+        -sigfile SHA256SUMS.sig >/dev/null || fail "manifest signature"
+      awk -v pin="$INA_BINARY_SHA256" '
+        $2 == "ina-linux-amd64" {
+          count++
+          if ($0 != pin "  ina-linux-amd64") exit 1
+        }
+        END { if (count != 1) exit 1 }
+      ' SHA256SUMS || fail "expected one pinned Linux entry"
+      download ina-linux-amd64 134217728
+      check "$INA_BINARY_SHA256" ina-linux-amd64
+      chmod 700 ina-linux-amd64
+      XDG_CACHE_HOME="$work/cache" ./ina-linux-amd64 ci "$INA_ROOT" \
+        --revision "$INA_REVISION" --out "$work" --markdown

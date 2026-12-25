@@ -1,0 +1,78 @@
+{
+  "Schema": 1,
+  "Evaluator": "1.0",
+  "Scope": "project-3 / root-only inventory v1; operator-supplied revision and dirty state, not Git-verified",
+  "Revision": "unknown",
+  "Dirty": "unknown",
+  "Agent": "none",
+  "Analysis": "not requested",
+  "Limitations": "Self-reported evidence only. No independent assurance or remote verification. Compare only the same scope and pack.",
+  "Time": "2026-12-12T14:32:45.931161Z",
+  "Pack": {
+    "Version": 1,
+    "Digest": "62b9cda2266dc0c2566299c2691177b82b5fa6498123a0523fcfeb5f5a1dc403",
+    "Freshness": "unknown"
+  },
+  "Complete": true,
+  "Results": [
+    {
+      "ID": "lock",
+      "Status": "unknown",
+      "Reason": "No recognized record",
+      "Next": "Record a dependency lockfile or justify a dependency-free scope.",
+      "Mandatory": true,
+      "Evidence": null
+    },
+    {
+      "ID": "ci",
+      "Status": "fail",
+      "Reason": "Recorded failure overrides success",
+      "Next": "Keep CI configuration and record the latest outcome in ina-ci.txt.",
+      "Mandatory": true,
+      "Evidence": [
+        {
+          "ID": "ci-2",
+          "Digest": "52a67e170b835800df561c2c615f047af98d1100857c4acaa21ed3bbace64de5"
+        }
+      ]
+    },
+    {
+      "ID": "policy",
+      "Status": "unknown",
+      "Reason": "No recognized record",
+      "Next": "Document a reporting channel in SECURITY.md and verify publication separately.",
+      "Mandatory": false,
+      "Evidence": null
+    },
+    {
+      "ID": "provenance",
+      "Status": "unknown",
+      "Reason": "No recognized record",
+      "Next": "Link release and build evidence, then record the declaration in ina-provenance.txt.",
+      "Mandatory": true,
+      "Evidence": null
+    },
+    {
+      "ID": "restore",
+      "Status": "unknown",
+      "Reason": "No recognized record",
+      "Next": "Rehearse a restore and record its UTC date in ina-restore.txt.",
+      "Mandatory": false,
+      "Evidence": null
+    }
+  ],
+  "Summary": {
+    "Applicable": 5,
+    "Passed": 0,
+    "Failed": 1,
+    "Unknown": 4,
+    "Excluded": 0,
+    "Verified": "0/5",
+    "Coverage": "20.0%",
+    "Blockers": [
+      "lock: unknown",
+      "ci: fail",
+      "provenance: unknown"
+    ]
+  }
+}

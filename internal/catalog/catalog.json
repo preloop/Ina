@@ -1,0 +1,1267 @@
+{
+  "version": "1.1.0",
+  "controls": [
+    {
+      "id": "IAM-01",
+      "domain": "identity",
+      "title": "Multi-factor sign-in for administrators",
+      "objective": "Administrative accounts require a second factor at sign-in.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "weekly",
+      "owner_role": "Identity administrator",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: administrative accounts require a second factor at sign-in. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V6",
+        "ASVS-5.0:V7",
+        "ASVS-5.0:V8",
+        "TSC:CC6.1",
+        "TSC:CC6.2",
+        "TSC:CC6.3"
+      ]
+    },
+    {
+      "id": "IAM-02",
+      "domain": "identity",
+      "title": "Joiner and leaver access",
+      "objective": "Accounts are created on request and removed within one business day of departure.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "monthly",
+      "owner_role": "Identity administrator",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: accounts are created on request and removed within one business day of departure. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V6",
+        "ASVS-5.0:V7",
+        "ASVS-5.0:V8",
+        "TSC:CC6.1",
+        "TSC:CC6.2",
+        "TSC:CC6.3"
+      ]
+    },
+    {
+      "id": "IAM-03",
+      "domain": "identity",
+      "title": "Quarterly access review",
+      "objective": "Owners confirm each privileged grant is still needed.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "quarterly",
+      "owner_role": "Identity administrator",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: owners confirm each privileged grant is still needed. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V6",
+        "ASVS-5.0:V7",
+        "ASVS-5.0:V8",
+        "TSC:CC6.1",
+        "TSC:CC6.2",
+        "TSC:CC6.3"
+      ]
+    },
+    {
+      "id": "IAM-04",
+      "domain": "identity",
+      "title": "No shared administrator accounts",
+      "objective": "Every privileged action maps to one named person or workload identity.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "weekly",
+      "owner_role": "Identity administrator",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: every privileged action maps to one named person or workload identity. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V6",
+        "ASVS-5.0:V7",
+        "ASVS-5.0:V8",
+        "TSC:CC6.1",
+        "TSC:CC6.2",
+        "TSC:CC6.3"
+      ]
+    },
+    {
+      "id": "IAM-05",
+      "domain": "identity",
+      "title": "Session expiry",
+      "objective": "Interactive sessions expire after inactivity and on credential change.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "monthly",
+      "owner_role": "Identity administrator",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: interactive sessions expire after inactivity and on credential change. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V6",
+        "ASVS-5.0:V7",
+        "ASVS-5.0:V8",
+        "TSC:CC6.1",
+        "TSC:CC6.2",
+        "TSC:CC6.3"
+      ]
+    },
+    {
+      "id": "CHG-01",
+      "domain": "change",
+      "title": "Reviewed changes to protected branches",
+      "objective": "Every merge to a release branch has at least one approving reviewer other than the author.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: every merge to a release branch has at least one approving reviewer other than the author. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-02",
+      "domain": "change",
+      "title": "Required checks before merge",
+      "objective": "Builds and tests must pass before merge is allowed.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: builds and tests must pass before merge is allowed. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-03",
+      "domain": "change",
+      "title": "Production configuration as code",
+      "objective": "Runtime configuration is versioned and changed through review.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "quarterly",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: runtime configuration is versioned and changed through review. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-04",
+      "domain": "change",
+      "title": "Emergency change record",
+      "objective": "Changes made outside normal review are recorded and reviewed afterwards.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: changes made outside normal review are recorded and reviewed afterwards. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-05",
+      "domain": "change",
+      "title": "Release rollback plan",
+      "objective": "Each release names a tested way to return to the prior version.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per release",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: each release names a tested way to return to the prior version. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-06",
+      "domain": "change",
+      "title": "Default review ownership",
+      "objective": "A catch-all CODEOWNERS entry names a reviewer.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Assign default reviewers and check branch settings separately.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-07",
+      "domain": "change",
+      "title": "Workflow permission defaults",
+      "objective": "Recognized workflow defaults restrict token access.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Declare minimal workflow permissions and review job grants.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-08",
+      "domain": "change",
+      "title": "Recurring security testing",
+      "objective": "A recognized CI step or testing schedule identifies recurring checks.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Schedule checks and assign a triage owner.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-09",
+      "domain": "change",
+      "title": "Guide link targets",
+      "objective": "Supported local links in testing and disclosure guides resolve.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Restore missing targets or update the guide.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "CHG-10",
+      "domain": "change",
+      "title": "Workflow scanner findings",
+      "objective": "An offline zizmor run reports no findings on selected workflows.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Review workflow findings locally and rerun the scanner.",
+      "references": [
+        "ASVS-5.0:V15",
+        "ASVS-5.0:V13",
+        "TSC:CC8.1"
+      ]
+    },
+    {
+      "id": "DAT-01",
+      "domain": "data",
+      "title": "Sensitive data inventory",
+      "objective": "Stores holding sensitive data are listed with an owner and classification.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "quarterly",
+      "owner_role": "Data owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: stores holding sensitive data are listed with an owner and classification. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V14",
+        "ASVS-5.0:V11",
+        "ASVS-5.0:V12",
+        "TSC:C1.1",
+        "TSC:C1.2",
+        "TSC:CC6.7"
+      ]
+    },
+    {
+      "id": "DAT-02",
+      "domain": "data",
+      "title": "Encryption in transit",
+      "objective": "External and internal service traffic uses current TLS.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "monthly",
+      "owner_role": "Data owner",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: external and internal service traffic uses current TLS. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V14",
+        "ASVS-5.0:V11",
+        "ASVS-5.0:V12",
+        "TSC:C1.1",
+        "TSC:C1.2",
+        "TSC:CC6.7"
+      ]
+    },
+    {
+      "id": "DAT-03",
+      "domain": "data",
+      "title": "Encryption at rest",
+      "objective": "Sensitive stores and backups are encrypted with managed keys.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "monthly",
+      "owner_role": "Data owner",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: sensitive stores and backups are encrypted with managed keys. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V14",
+        "ASVS-5.0:V11",
+        "ASVS-5.0:V12",
+        "TSC:C1.1",
+        "TSC:C1.2",
+        "TSC:CC6.7"
+      ]
+    },
+    {
+      "id": "DAT-04",
+      "domain": "data",
+      "title": "Retention and disposal",
+      "objective": "Sensitive data is deleted when its documented retention period ends.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "quarterly",
+      "owner_role": "Data owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: sensitive data is deleted when its documented retention period ends. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V14",
+        "ASVS-5.0:V11",
+        "ASVS-5.0:V12",
+        "TSC:C1.1",
+        "TSC:C1.2",
+        "TSC:CC6.7"
+      ]
+    },
+    {
+      "id": "DAT-05",
+      "domain": "data",
+      "title": "Secrets kept out of source",
+      "objective": "Repositories are scanned so credentials are not committed.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Data owner",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: repositories are scanned so credentials are not committed. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V14",
+        "ASVS-5.0:V11",
+        "ASVS-5.0:V12",
+        "TSC:C1.1",
+        "TSC:C1.2",
+        "TSC:CC6.7"
+      ]
+    },
+    {
+      "id": "SUP-01",
+      "domain": "supply",
+      "title": "Locked dependency versions",
+      "objective": "Every build resolves dependencies from a committed lock file.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: every build resolves dependencies from a committed lock file. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "TSC:CC8.1",
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "SUP-02",
+      "domain": "supply",
+      "title": "Dependency update policy",
+      "objective": "Automated update proposals are enabled and triaged on a schedule.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "weekly",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: automated update proposals are enabled and triaged on a schedule. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "TSC:CC8.1",
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "SUP-03",
+      "domain": "supply",
+      "title": "Build provenance",
+      "objective": "Release artifacts carry provenance linking them to source and build.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "per release",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: release artifacts carry provenance linking them to source and build. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "TSC:CC8.1",
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "SUP-04",
+      "domain": "supply",
+      "title": "Pinned CI actions and images",
+      "objective": "CI steps and base images are pinned to immutable references.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: cI steps and base images are pinned to immutable references. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "TSC:CC8.1",
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "SUP-05",
+      "domain": "supply",
+      "title": "Third-party component review",
+      "objective": "New direct dependencies are reviewed for maintenance and licence before adoption.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per change",
+      "owner_role": "Engineering lead",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: new direct dependencies are reviewed for maintenance and licence before adoption. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V15",
+        "TSC:CC8.1",
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "AVL-01",
+      "domain": "availability",
+      "title": "Backups taken on schedule",
+      "objective": "Production data is backed up on a defined schedule.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "daily",
+      "owner_role": "Service owner",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: production data is backed up on a defined schedule. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:A1.1",
+        "TSC:A1.2",
+        "TSC:A1.3"
+      ]
+    },
+    {
+      "id": "AVL-02",
+      "domain": "availability",
+      "title": "Restore test",
+      "objective": "A backup is restored into an isolated environment and checked.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "quarterly",
+      "owner_role": "Service owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: a backup is restored into an isolated environment and checked. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:A1.1",
+        "TSC:A1.2",
+        "TSC:A1.3"
+      ]
+    },
+    {
+      "id": "AVL-03",
+      "domain": "availability",
+      "title": "Capacity monitoring",
+      "objective": "Resource usage is monitored with alerts before limits are reached.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "weekly",
+      "owner_role": "Service owner",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: resource usage is monitored with alerts before limits are reached. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:A1.1",
+        "TSC:A1.2",
+        "TSC:A1.3"
+      ]
+    },
+    {
+      "id": "AVL-04",
+      "domain": "availability",
+      "title": "Health checks and alerting",
+      "objective": "Service health is probed and failures page the on-call role.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "weekly",
+      "owner_role": "Service owner",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: service health is probed and failures page the on-call role. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:A1.1",
+        "TSC:A1.2",
+        "TSC:A1.3"
+      ]
+    },
+    {
+      "id": "AVL-05",
+      "domain": "availability",
+      "title": "Documented recovery objectives",
+      "objective": "Recovery time and point objectives are written down and agreed.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "annually",
+      "owner_role": "Service owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: recovery time and point objectives are written down and agreed. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:A1.1",
+        "TSC:A1.2",
+        "TSC:A1.3"
+      ]
+    },
+    {
+      "id": "AVL-06",
+      "domain": "availability",
+      "title": "Recovery rehearsal record",
+      "objective": "A dated local record meets the selected inventory or review window.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Service owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Record a successful recovery exercise with the date and scope.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:A1.1",
+        "TSC:A1.2",
+        "TSC:A1.3"
+      ]
+    },
+    {
+      "id": "INC-01",
+      "domain": "incident",
+      "title": "Incident response plan",
+      "objective": "A written plan names roles, severities and communication steps.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "annually",
+      "owner_role": "Incident commander",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: a written plan names roles, severities and communication steps. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:CC7.3",
+        "TSC:CC7.4",
+        "TSC:CC7.5"
+      ]
+    },
+    {
+      "id": "INC-02",
+      "domain": "incident",
+      "title": "Security event logging",
+      "objective": "Authentication and privileged actions are logged centrally.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "monthly",
+      "owner_role": "Incident commander",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: authentication and privileged actions are logged centrally. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:CC7.3",
+        "TSC:CC7.4",
+        "TSC:CC7.5"
+      ]
+    },
+    {
+      "id": "INC-03",
+      "domain": "incident",
+      "title": "Log retention",
+      "objective": "Security logs are kept for the documented retention period.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "automated",
+      "frequency": "quarterly",
+      "owner_role": "Incident commander",
+      "evidence": [
+        "Exported configuration or tool output showing the setting, with collection date",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "An automated check confirms configuration at collection time only, not continuous operation.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: security logs are kept for the documented retention period. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:CC7.3",
+        "TSC:CC7.4",
+        "TSC:CC7.5"
+      ]
+    },
+    {
+      "id": "INC-04",
+      "domain": "incident",
+      "title": "Incident exercise",
+      "objective": "The team rehearses the plan with a tabletop scenario.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "annually",
+      "owner_role": "Incident commander",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: the team rehearses the plan with a tabletop scenario. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:CC7.3",
+        "TSC:CC7.4",
+        "TSC:CC7.5"
+      ]
+    },
+    {
+      "id": "INC-05",
+      "domain": "incident",
+      "title": "Post-incident review",
+      "objective": "Each significant incident gets a written review with tracked actions.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per incident",
+      "owner_role": "Incident commander",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: each significant incident gets a written review with tracked actions. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:CC7.3",
+        "TSC:CC7.4",
+        "TSC:CC7.5"
+      ]
+    },
+    {
+      "id": "INC-06",
+      "domain": "incident",
+      "title": "Disclosure policy record",
+      "objective": "A local disclosure policy is present. A full review also checks reporting and support details.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "Incident commander",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Document a reporting channel, response target and support window.",
+      "references": [
+        "ASVS-5.0:V16",
+        "TSC:CC7.3",
+        "TSC:CC7.4",
+        "TSC:CC7.5"
+      ]
+    },
+    {
+      "id": "AIG-01",
+      "domain": "ai",
+      "title": "AI system inventory",
+      "objective": "Models and AI features in use are listed with owner and purpose.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "quarterly",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: models and AI features in use are listed with owner and purpose. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-02",
+      "domain": "ai",
+      "title": "Data sent to model providers",
+      "objective": "Categories of data sent to external models are documented and approved.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "quarterly",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: categories of data sent to external models are documented and approved. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-03",
+      "domain": "ai",
+      "title": "Human review of consequential output",
+      "objective": "Outputs that change access, money or customer records need human approval.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: outputs that change access, money or customer records need human approval. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-04",
+      "domain": "ai",
+      "title": "Model and prompt change control",
+      "objective": "Model, prompt and tool changes go through the normal change process.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: model, prompt and tool changes go through the normal change process. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-05",
+      "domain": "ai",
+      "title": "AI output evaluation",
+      "objective": "A fixed evaluation set is run before changing a model or prompt.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per release",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: a fixed evaluation set is run before changing a model or prompt. Record the fix and re-collect evidence.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-06",
+      "domain": "ai",
+      "title": "Tool permission limits",
+      "objective": "Recognized tool grants avoid unrestricted access and bypass flags.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Remove blanket grants and bypass flags. Scope tools to needed operations.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-07",
+      "domain": "ai",
+      "title": "MCP endpoint transport",
+      "objective": "Recognized remote MCP endpoints specify HTTPS.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Use HTTPS and verify the endpoint separately.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-08",
+      "domain": "ai",
+      "title": "Agent credential placement",
+      "objective": "Recognized credential fields use references or are absent from inspected servers.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Replace inline values with references and rotate exposed credentials.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-09",
+      "domain": "ai",
+      "title": "Hook or gateway configuration",
+      "objective": "Inspected settings declare a supported hook or gateway base URL.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Configure a review hook or gateway and test logging separately.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-10",
+      "domain": "ai",
+      "title": "Interactive approval policy",
+      "objective": "Recognized approval settings retain an interactive approval path.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Require approval for consequential operations and test denials.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-11",
+      "domain": "ai",
+      "title": "Harness instruction files",
+      "objective": "Each recognized harness has a nonempty instruction or rule file.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Add project instructions for each configured harness.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-12",
+      "domain": "ai",
+      "title": "Instruction reference targets",
+      "objective": "Supported references resolve to local files within the selected scope.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Repair missing references and review instructions separately.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-13",
+      "domain": "ai",
+      "title": "Codex sandbox boundary",
+      "objective": "A supported sandbox setting limits filesystem access.",
+      "scope": "Recognized records in the selected local scope.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Dated local check result and source identifier"
+      ],
+      "limitations": "A local signal cannot establish effective policy or runtime behavior.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Choose read-only or workspace-write and verify effective access separately.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "AIG-14",
+      "domain": "ai",
+      "title": "Linked test decisions",
+      "objective": "A recent supplied trace links an assigned read and a held write to a distinct approval and release.",
+      "scope": "One supplied synthetic or test decision sample and declared revision.",
+      "check": "automated",
+      "frequency": "per change",
+      "owner_role": "AI system owner",
+      "evidence": [
+        "Sanitized read, hold, approval and release decisions"
+      ],
+      "limitations": "No live execution or general enforcement is established.",
+      "reviewer_action": "Confirm the scope and investigate missing or conflicting evidence.",
+      "remediation": "Collect a fresh sanitized decision sample for the declared revision.",
+      "references": [
+        "ASVS-5.0:V2",
+        "ASVS-5.0:V14",
+        "TSC:CC3.2",
+        "TSC:PI1.1"
+      ]
+    },
+    {
+      "id": "VEN-01",
+      "domain": "vendor",
+      "title": "Vendor inventory",
+      "objective": "Vendors that process company or customer data are listed with an owner.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "quarterly",
+      "owner_role": "Vendor manager",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: vendors that process company or customer data are listed with an owner. Record the fix and re-collect evidence.",
+      "references": [
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "VEN-02",
+      "domain": "vendor",
+      "title": "Vendor risk assessment",
+      "objective": "New vendors are assessed before data is shared.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per vendor",
+      "owner_role": "Vendor manager",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: new vendors are assessed before data is shared. Record the fix and re-collect evidence.",
+      "references": [
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "VEN-03",
+      "domain": "vendor",
+      "title": "Vendor assurance reports",
+      "objective": "Current assurance reports are collected for critical vendors.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "annually",
+      "owner_role": "Vendor manager",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: current assurance reports are collected for critical vendors. Record the fix and re-collect evidence.",
+      "references": [
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "VEN-04",
+      "domain": "vendor",
+      "title": "Contractual security terms",
+      "objective": "Contracts for data processors include security and breach notice terms.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per vendor",
+      "owner_role": "Vendor manager",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: contracts for data processors include security and breach notice terms. Record the fix and re-collect evidence.",
+      "references": [
+        "TSC:CC9.2"
+      ]
+    },
+    {
+      "id": "VEN-05",
+      "domain": "vendor",
+      "title": "Vendor offboarding",
+      "objective": "Access and data are removed when a vendor relationship ends.",
+      "scope": "Systems and people in the assessed project that this control names; anything outside the declared project is out of scope.",
+      "check": "manual",
+      "frequency": "per vendor",
+      "owner_role": "Vendor manager",
+      "evidence": [
+        "Dated record signed off by the owner role",
+        "Link to the review or ticket where the reviewer accepted it"
+      ],
+      "limitations": "Depends on a person's attestation; the catalog cannot verify it automatically.",
+      "reviewer_action": "Confirm the evidence is current for the stated frequency and covers the full scope; record pass, fail or unknown.",
+      "remediation": "Restore the control: access and data are removed when a vendor relationship ends. Record the fix and re-collect evidence.",
+      "references": [
+        "TSC:CC9.2"
+      ]
+    }
+  ]
+}

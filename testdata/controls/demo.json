@@ -1,0 +1,87 @@
+{
+  "platform": "local",
+  "controls": [
+    {
+      "id": "demo.approval@v1",
+      "title": "Synthetic record 1",
+      "owner": "team-1",
+      "remediation": "Repeat the check.",
+      "max_age": 86400000000000
+    },
+    {
+      "id": "demo.policy@v1",
+      "title": "Synthetic record 2",
+      "owner": "team-2",
+      "remediation": "Repeat the check.",
+      "max_age": 86400000000000
+    },
+    {
+      "id": "demo.scope@v1",
+      "title": "Synthetic record 3",
+      "owner": "team-3",
+      "remediation": "Repeat the check.",
+      "max_age": 86400000000000
+    },
+    {
+      "id": "demo.history@v1",
+      "title": "Synthetic record 4",
+      "owner": "team-4",
+      "remediation": "Repeat the check.",
+      "max_age": 86400000000000
+    },
+    {
+      "id": "demo.exception@v1",
+      "title": "Synthetic record 5",
+      "owner": "team-5",
+      "remediation": "Repeat the check.",
+      "max_age": 86400000000000
+    }
+  ],
+  "observations": [
+    {
+      "control_id": "demo.approval@v1",
+      "result": "pass",
+      "source": {
+        "provider": "synthetic",
+        "revision": "sample-1"
+      },
+      "observed_at": "2026-12-25T00:00:00Z"
+    },
+    {
+      "control_id": "demo.policy@v1",
+      "result": "fail",
+      "source": {
+        "provider": "synthetic",
+        "revision": "sample-1"
+      },
+      "observed_at": "2026-12-25T00:00:00Z"
+    },
+    {
+      "control_id": "demo.history@v1",
+      "result": "pass",
+      "source": {
+        "provider": "synthetic",
+        "revision": "sample-1"
+      },
+      "observed_at": "2026-12-20T00:00:00Z"
+    },
+    {
+      "control_id": "demo.exception@v1",
+      "result": "fail",
+      "source": {
+        "provider": "synthetic",
+        "revision": "sample-1"
+      },
+      "observed_at": "2026-12-25T00:00:00Z"
+    }
+  ],
+  "exceptions": [
+    {
+      "control_id": "demo.exception@v1",
+      "reason": "migration",
+      "approver": "role-1",
+      "granted_at": "2026-12-25T00:00:00Z",
+      "expires_at": "2027-01-02T00:00:00Z"
+    }
+  ]
+}

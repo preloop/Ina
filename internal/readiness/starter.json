@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "organization": "Your organization",
+  "service": {
+    "name": "Your service",
+    "boundary": ""
+  },
+  "objective": {
+    "type": "point_in_time",
+    "as_of": "2026-01-31"
+  },
+  "optional_categories": [],
+  "scope": {
+    "delivery":"", "data_classes":[], "excluded":[],
+    "commitments": "", "data_flow": "", "people": "", "procedures": "",
+    "assumptions": "", "responsibilities": []
+  },
+  "applicability": [],
+  "systems": [
+    {"kind": "application", "name": "Production application", "description": "", "owner": ""}
+  ],
+  "vendors": [
+    {"name": "Cloud hosting provider", "service": "", "owner": "", "reviewed": "", "method": "", "boundary": ""}
+  ],
+  "controls": [
+    {
+      "id": "AR-1",
+      "area": "access_reviews",
+      "description": "Review who has production access",
+      "owner": "",
+      "design": {"document": "", "approved": "", "human_confirmed": false},
+      "evidence": []
+    },
+    {
+      "id": "CH-1",
+      "area": "changes",
+      "description": "Review and approve changes before release",
+      "owner": "",
+      "design": {"document": "", "approved": "", "human_confirmed": false},
+      "evidence": []
+    },
+    {
+      "id": "IN-1",
+      "area": "incidents",
+      "description": "Record, triage and review incidents",
+      "owner": "",
+      "design": {"document": "", "approved": "", "human_confirmed": false},
+      "evidence": []
+    },
+    {
+      "id": "BK-1",
+      "area": "backups",
+      "description": "Back up production data and rehearse a restore",
+      "owner": "",
+      "design": {"document": "", "approved": "", "human_confirmed": false},
+      "evidence": []
+    },
+    {
+      "id": "VR-1",
+      "area": "vendor_reviews",
+      "description": "Review vendors that handle service data",
+      "owner": "",
+      "design": {"document": "", "approved": "", "human_confirmed": false},
+      "evidence": []
+    }
+  ],
+  "reviews": [],
+  "changes": [],
+  "exceptions": [],
+  "tasks": [
+    {"title": "Describe the service boundary", "owner": "", "due": "", "done": false}
+  ]
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>{{.Label}} · Ina governance</title>
+<style>
+body{background:#101820;color:#eef6fa;font:1rem/1.5 system-ui;margin:4vh auto;padding:0 5%;max-width:48rem}
+header,h2{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#92c9ff}
+h1{font-size:clamp(1.6rem,4vw,2.1rem);line-height:1.2}
+section{padding:1rem 1.25rem;background:#1a2936;border-radius:.75rem;margin:.75rem 0}
+h2,p{margin:.4rem 0}
+strong{color:#7fe2c9}
+b{color:#ffcb83}
+footer,small{color:#c0cfdb}
+code{overflow-wrap:anywhere}
+</style>
+<header>Ina / Governance &nbsp; · &nbsp; Private &nbsp; · &nbsp; {{.Label}}</header>
+<h1>Can a scoped agent read assigned data and require approval for changes?</h1>
+{{if .Policy.Revision}}{{with .Policy}}
+<h2>Declared policy · {{.Revision}}</h2>
+<p>{{.Agent}} may read {{.Dataset}} with {{.ReadTool}}.
+Changes via {{.WriteTool}} require approval from another actor.</p>
+<small>{{.Scope}} · Commit <code>{{.Commit}}</code></small>
+{{end}}{{end}}
+{{with .Hosted}}<section>
+<h2>Hosted sample</h2>
+{{if .HostedCoverage}}<strong>One sample verified · {{.DecisionMode}} decision</strong>
+<p>Deployment observed {{.DeploymentTiming}} the sample at
+{{.DeploymentObservedAt}} via <code>{{.DeploymentMethod}}</code>.
+{{if eq .DeploymentTiming "after"}}The later observation cannot establish what ran
+during the calls.{{end}}</p>
+<small>Evidence window &nbsp; {{.ObservedFrom}} – {{.ObservedThrough}}</small>
+</section>
+<section>
+<h2>What the records show</h2>
+<p>The credential links to the assignment. All three selections match the
+same tool set revision.</p>
+<p>{{$.Read.At}} · Assigned read allowed.<br>
+{{$.Hold.At}} · Write held.<br>
+{{$.Approval.At}} · A distinct reviewer approved once ({{.DecisionMode}}).<br>
+{{if eq .FinalEvent "release"}}{{$.Release.At}} · Explicit release.<br>{{end}}
+{{.ExecutedAt}} · Execution {{if eq .ExecutionKind "event"}}recorded separately{{else}}linked to the original call{{end}}.
+{{if eq .FinalEvent "completion"}}<br>{{$.Release.At}} · Completion recorded.
+No explicit release event was supplied.{{end}}</p>
+<p>The out-of-set tool was refused. The second write ended in decline without
+execution. The receiver recorded one approved marker, zero before the vote
+and zero for the declined write.</p>
+{{else}}<b>Incomplete · no verified sample</b>
+{{if .DecisionMode}}<p>Reported decision mode · {{.DecisionMode}}</p>{{end}}
+{{if .DeploymentTiming}}<p>Deployment observed {{.DeploymentTiming}} the sample
+at {{.DeploymentObservedAt}}.</p>{{end}}
+<h2>Evidence gaps</h2>
+<ul>{{range .Gaps}}<li>{{.}}</li>{{end}}</ul>{{end}}
+</section>
+<footer><h2>What remains unknown</h2>
+This comparison cannot establish population coverage, behavior on other
+revisions or environments, or the authenticity of the supplied records
+and identities. Weekly control totals are unchanged.</footer>
+{{else -}}
+<section>
+<h2>Assigned read</h2>
+{{if .ReadGap}}<b>Incomplete</b><p>{{.ReadGap}}</p>
+{{else}}<strong>Matched · {{.Read.Request}}</strong>
+<p>{{.Read.At}} · Read allowed for the assigned dataset.</p>{{end}}
+</section>
+<section>
+<h2>Approval-gated write</h2>
+{{if .WriteGap}}<b>Incomplete</b><p>{{.WriteGap}}</p>
+{{else}}<strong>Matched · {{.Hold.Request}}</strong>
+<p>{{.Hold.At}} · Write held for approval.<br>
+{{.Approval.At}} · {{.Approval.Actor}} approved the same request.<br>
+{{.Release.At}} · Write allowed after approval.</p>{{end}}
+</section>
+<footer>Only the supplied decisions are compared. Ina cannot establish execution,
+denial of other access, enforcement across all requests, or behavior in any other
+environment. The records and identities are self-reported.</footer>{{end}}
+</html>

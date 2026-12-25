@@ -1,0 +1,104 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [5 0 R 7 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2911 >>
+stream
+0.06 0.15 0.23 rg 0 730 612 62 re f 0.3 0.84 0.72 rg 48 747 5 24 re f
+BT /F2 13 Tf 1 1 1 rg 66 755 Td (INA    /    PRIVATE EVIDENCE INVENTORY) Tj ET
+BT /F2 17 Tf 0.02 0.35 0.32 rg 48 700 Td (Required evidence missing) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 684 Td (Verified 0/5    /    Coverage 0.0%) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 668 Td (Pass 0    /    Fail 0    /    Unknown 5    /    Excluded 0) Tj ET
+1 0.94 0.89 rg 42 648 528 16 re f
+BT /F1 10 Tf 0.65 0.13 0.07 rg 48 652 Td (BLOCKED: lock: unknown) Tj ET
+1 0.94 0.89 rg 42 632 528 16 re f
+BT /F1 10 Tf 0.65 0.13 0.07 rg 48 636 Td (BLOCKED: ci: unknown) Tj ET
+1 0.94 0.89 rg 42 616 528 16 re f
+BT /F1 10 Tf 0.65 0.13 0.07 rg 48 620 Td (BLOCKED: provenance: unknown) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 604 Td (Self-reported evidence only. No independent assurance or remote verification.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 588 Td (Compare only the same scope and pack.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 572 Td () Tj ET
+BT /F2 13 Tf 0.02 0.35 0.32 rg 48 556 Td (Dependency records   /   lock / unknown \(mandatory\)) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 540 Td (No recognized record) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 524 Td (Next: Record a dependency lockfile or justify a dependency-free scope.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 508 Td () Tj ET
+BT /F2 13 Tf 0.02 0.35 0.32 rg 48 492 Td (Continuous integration   /   ci / unknown \(mandatory\)) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 476 Td (CI configuration present; execution unknown) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 460 Td (Next: Keep CI configuration and record the latest outcome in ina-ci.txt.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 444 Td () Tj ET
+BT /F2 13 Tf 0.02 0.35 0.32 rg 48 428 Td (Security reporting policy   /   policy / unknown) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 412 Td (No recognized record) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 396 Td (Next: Document a reporting channel in SECURITY.md and verify publication separately.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 380 Td () Tj ET
+BT /F2 13 Tf 0.02 0.35 0.32 rg 48 364 Td (Release provenance   /   provenance / unknown \(mandatory\)) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 348 Td (No recognized record) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 332 Td (Next: Link release and build evidence, then record the declaration in) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 316 Td (ina-provenance.txt.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 300 Td () Tj ET
+BT /F2 13 Tf 0.02 0.35 0.32 rg 48 284 Td (Restore rehearsal   /   restore / unknown) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 268 Td (No recognized record) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 252 Td (Next: Rehearse a restore and record its UTC date in ina-restore.txt.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 236 Td () Tj ET
+0.1 0.2 0.3 rg 48 55 516 1 re f BT /F1 10 Tf 48 36 Td (Local only   /   Self-reported) Tj 438 0 Td (Page 1 of 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 1914 >>
+stream
+0.06 0.15 0.23 rg 0 730 612 62 re f 0.3 0.84 0.72 rg 48 747 5 24 re f
+BT /F2 13 Tf 1 1 1 rg 66 755 Td (INA    /    PRIVATE EVIDENCE INVENTORY) Tj ET
+BT /F2 17 Tf 0.02 0.35 0.32 rg 48 700 Td (Record details) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 684 Td (2026-12-12T14:32:45Z) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 668 Td (Pack 1 | Freshness: unknown) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 652 Td (SHA256: 62b9cda2266dc0c2566299c2691177b82b5fa6498123a0523fcfeb5f5a1dc403) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 636 Td (project-2 / root-only inventory v1; operator-supplied revision and dirty state, not) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 620 Td (Git-verified) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 604 Td (Revision: unknown) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 588 Td (Dirty: unknown) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 572 Td (Evaluator: 1.0) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 556 Td (Agent: none - not requested) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 540 Td () Tj ET
+BT /F2 13 Tf 0.02 0.35 0.32 rg 48 524 Td (Reading the counts) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 508 Td (Verified counts passes over applicable controls. Coverage includes passes and) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 492 Td (failures.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 476 Td (Unknown means evidence was missing or inconclusive. Exclusions do not count.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 460 Td (Processing can finish with blockers. These figures are not a security probability.) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 444 Td () Tj ET
+BT /F2 13 Tf 0.02 0.35 0.32 rg 48 428 Td (Evidence fingerprints / SHA-256) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 412 Td (ci-1: ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356) Tj ET
+BT /F1 10 Tf 0.1 0.18 0.25 rg 48 396 Td () Tj ET
+0.1 0.2 0.3 rg 48 55 516 1 re f BT /F1 10 Tf 48 36 Td (Local only   /   Self-reported) Tj 438 0 Td (Page 2 of 2) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000189 00000 n 
+0000000264 00000 n 
+0000000400 00000 n 
+0000003362 00000 n 
+0000003498 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+5463
+%%EOF

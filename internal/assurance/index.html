@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Security assurance report · Ina</title>
+  <link rel="stylesheet" href="assurance.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to report</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/">Ina <span>Assurance</span></a>
+      <a href="/">Back to Ina <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <header class="intro">
+      <div>
+        <a class="repository" href="https://github.com/{{.Repo}}">{{.Repo}}</a>
+        <h1>Security assurance report</h1>
+        <a href="questions.html">View evidence by buyer question</a>
+        <p class="lede">{{if .Assessment}}Control gaps, suggested fixes and recorded test evidence for one repository revision.{{else}}Recorded test evidence and operator notes for one repository revision. This run has no structured control assessment.{{end}}</p>
+      </div>
+      {{if .Assessment}}
+      <div class="snapshot">
+        <h2>Assessment findings</h2>
+        <ul class="tally">
+          <li><strong class="gap">{{.AssessmentCounts.gap}}</strong> Control gaps</li>
+          <li><strong class="unknown">{{.AssessmentCounts.unknown}}</strong> Need evidence</li>
+          <li><strong class="pass">{{.AssessmentCounts.pass}}</strong> Observed controls</li>
+        </ul>
+      </div>
+      {{end}}
+    </header>
+    <dl class="metadata">
+      <div class="revision">
+        <dt>Revision</dt>
+        <dd><a href="https://github.com/{{.Repo}}/commit/{{.SHA}}">{{.SHA}}</a></dd>
+      </div>
+      <div>
+        <dt>Test run recorded</dt>
+        <dd><time datetime="{{.CheckedAt}}">{{slice .CheckedAt 0 10}}<wbr>{{slice .CheckedAt 10}}</time></dd>
+      </div>
+      {{with .Assessment}}
+      <div>
+        <dt>Controls assessed</dt>
+        <dd><time datetime="{{.Time}}">{{slice .Time 0 10}}<wbr>{{slice .Time 10}}</time></dd>
+      </div>
+      <div>
+        <dt>Harness and model</dt>
+        <dd>{{.Harness}} / {{.Model}}</dd>
+      </div>
+      <div>
+        <dt>Working tree</dt>
+        <dd>{{if eq .Dirty "no"}}Clean{{else if eq .Dirty "yes"}}Local changes reported{{else}}Status unknown{{end}}</dd>
+      </div>
+      {{end}}
+    </dl>
+    <nav aria-label="On this page">
+      <a href="#findings">Findings</a>
+      <a href="#steps">Test coverage</a>
+      <a href="#limitations">Scope and limits</a>
+      <a href="#verify">Verify the signature</a>
+    </nav>
+    <section id="findings" aria-labelledby="findings-heading" class="report-section">
+      <h2 id="findings-heading">Findings</h2>
+      {{if .Assessment}}
+        {{if not .AssessmentCounts.gap}}
+        <p class="muted">The submitted assessment reported no control gaps.</p>
+        {{end}}
+        {{if not .Outcomes}}<p>No structured findings were submitted.</p>{{end}}
+        {{range .Outcomes}}
+        <section class="outcome">
+          <h3 class="{{.Status}}">{{.Title}}</h3>
+          {{range .Groups}}
+          <div class="control-group">
+            <h4>{{.Title}}</h4>
+            {{range .Findings}}
+            <article class="control">
+              <header>
+                <h5>{{.Title}}</h5>
+                <code>{{.ID}}</code>
+              </header>
+              <dl class="decision">
+                <div><dt>Recorded evidence</dt><dd>{{if .Evidence}}{{.Evidence}}{{else}}No evidence supplied.{{end}}</dd></div>
+                {{if ne .Status "pass"}}
+                <div><dt>{{if eq .Status "gap"}}Suggested fix{{else}}Evidence to collect{{end}}</dt><dd>{{if .Action}}{{.Action}}{{else}}No action supplied.{{end}}</dd></div>
+                {{else if .Action}}
+                <div><dt>Suggested follow-up</dt><dd>{{.Action}}</dd></div>
+                {{end}}
+                <div><dt>Why it matters</dt><dd>{{.Impact}}</dd></div>
+              </dl>
+            </article>
+            {{end}}
+          </div>
+          {{end}}
+        </section>
+        {{end}}
+      {{end}}
+      {{if .Findings}}
+      <div class="operator-notes">
+        <h3>Operator notes</h3>
+        <ul>{{range .Findings}}<li>{{.}}</li>{{end}}</ul>
+      </div>
+      {{else if not .Assessment}}
+      <p>No findings were recorded.</p>
+      {{end}}
+    </section>
+    <section id="steps" aria-labelledby="steps-heading" class="report-section">
+      <div class="section-head">
+        <h2 id="steps-heading">Test coverage</h2>
+        <ul class="counts" aria-label="Recorded test results">
+          <li class="pass">{{.Counts.passed}} passed</li>
+          <li class="gap">{{.Counts.failed}} failed</li>
+          <li class="unknown">{{.Counts.unknown}} unknown</li>
+        </ul>
+      </div>
+      <p class="muted">Results reflect the submitted transcript. A pass applies to the scenarios in that run. Open a transcript for the exact command, selected tests and output.</p>
+      {{range .Coverage}}
+      <section class="suite-group">
+        <h3>{{.Title}}</h3>
+        {{range .Steps}}
+        <article class="step">
+          <div class="step-head">
+            <h4>{{if .Question}}{{.Question}}{{else}}{{.Name}}{{end}}</h4>
+            <span class="status {{.Status}}">{{.Status}}</span>
+          </div>
+          {{if .Question}}
+          <dl class="coverage">
+            <div><dt>What the suite exercises</dt><dd>{{.Exercises}}</dd></div>
+            <div><dt>What stays open</dt><dd>{{.Limit}}</dd></div>
+          </dl>
+          {{if eq .Status "unknown"}}<p class="unmapped">The transcript gives no result for this suite.</p>{{end}}
+          {{else}}
+          <p class="unmapped">See the transcript for the selected cases and their scope.</p>
+          {{end}}
+          <details>
+            <summary>Command and recorded output<span class="sr-only"> for {{.Name}}</span></summary>
+            <dl class="transcript">
+              <dt>Recorded suite</dt>
+              <dd>{{.Name}}</dd>
+              <dt>Command</dt>
+              <dd><pre><code>{{.Command}}</code></pre></dd>
+              <dt>Recorded output</dt>
+              <dd><pre><code>{{.Output}}</code></pre></dd>
+            </dl>
+          </details>
+        </article>
+        {{end}}
+      </section>
+      {{else}}
+      <p>No steps were recorded.</p>
+      {{end}}
+    </section>
+    <section id="limitations" aria-labelledby="limitations-heading" class="report-section">
+      <h2 id="limitations-heading">Scope and limits</h2>
+      {{with .Assessment}}
+      {{if and (eq .Harness "builtin") (eq .Model "none")}}
+      <p>Deterministic mode applies fixed, read-only checks to selected files and Git metadata in the checkout. It uses no model and does not execute repository code. The test transcripts were supplied separately.</p>
+      {{else}}
+      <p>The harness, model and assessment time are recorded as supplied by the publisher.</p>
+      {{end}}
+      {{if ne .Dirty "no"}}<p>The assessment may include observations beyond the named commit because the record does not confirm a clean working tree.</p>{{end}}
+      <p>A gap is a reported control shortfall. “Observed” means the check found the stated evidence. “Need evidence” means the check could not establish the control.</p>
+      {{end}}
+      <p>{{if .Assessment}}The assessment and transcripts are first-party evidence for the named revision.{{else}}The transcript is first-party evidence for the named revision.{{end}} Deployment assurance and independent audit require separate evidence. Ina’s scheduled metadata reports are published separately.</p>
+      {{if .Limitations}}<ul>{{range .Limitations}}<li>{{.}}</li>{{end}}</ul>{{end}}
+    </section>
+    <section id="verify" aria-labelledby="verify-heading" class="report-section">
+      <h2 id="verify-heading">Verify the signature</h2>
+      <p>Use a separately trusted release key to verify the exact bytes of the publisher’s JSON, including any assessment. The signature authenticates the submitted record. The HTML is a reading view. Test execution and the accuracy of the findings require their own evidence.</p>
+      <ul class="downloads">
+        <li><a href="run.json" download>run.json</a></li>
+        <li><a href="run.sig" download>run.sig</a></li>
+        <li><a href="/downloads/public.pem" download>public.pem</a></li>
+      </ul>
+      <p>Save the three files together and run this command with OpenSSL 3 or newer.</p>
+      <pre><code>openssl pkeyutl -verify -rawin -pubin -inkey public.pem -in run.json -sigfile run.sig</code></pre>
+    </section>
+  </main>
+  <footer class="wrap footer"><a href="/">Back to Ina</a></footer>
+</body>
+</html>

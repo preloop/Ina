@@ -1,0 +1,74 @@
+{
+  "public": true,
+  "repo": "preloop/preloop",
+  "sha": "0123456789abcdef0123456789abcdef01234567",
+  "checked_at": "2026-01-15T10:30:00Z",
+  "steps": [
+    {
+      "name": "account isolation · 4 tests",
+      "command": "python -m pytest -v tests/security/test_account_scoped_lookups.py",
+      "status": "passed",
+      "output": "tests/security/test_account_scoped_lookups.py::test_case_0 PASSED [ 25%]\ntests/security/test_account_scoped_lookups.py::test_case_1 PASSED [ 50%]\ntests/security/test_account_scoped_lookups.py::test_case_2 PASSED [ 75%]\ntests/security/test_account_scoped_lookups.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "approval permissions",
+      "command": "python -m pytest -v tests/security/test_approval_bypass_permission_gate.py",
+      "status": "passed",
+      "output": "tests/security/test_approval_bypass_permission_gate.py::test_case_0 PASSED [ 25%]\ntests/security/test_approval_bypass_permission_gate.py::test_case_1 PASSED [ 50%]\ntests/security/test_approval_bypass_permission_gate.py::test_case_2 PASSED [ 75%]\ntests/security/test_approval_bypass_permission_gate.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "session write permissions",
+      "command": "python -m pytest -v tests/endpoints/test_session_write_permissions.py",
+      "status": "passed",
+      "output": "tests/endpoints/test_session_write_permissions.py::test_case_0 PASSED [ 25%]\ntests/endpoints/test_session_write_permissions.py::test_case_1 PASSED [ 50%]\ntests/endpoints/test_session_write_permissions.py::test_case_2 PASSED [ 75%]\ntests/endpoints/test_session_write_permissions.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "mcp credential masking",
+      "command": "python -m pytest -v tests/endpoints/test_mcp_server_secret_redaction.py",
+      "status": "passed",
+      "output": "tests/endpoints/test_mcp_server_secret_redaction.py::test_case_0 PASSED [ 25%]\ntests/endpoints/test_mcp_server_secret_redaction.py::test_case_1 PASSED [ 50%]\ntests/endpoints/test_mcp_server_secret_redaction.py::test_case_2 PASSED [ 75%]\ntests/endpoints/test_mcp_server_secret_redaction.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "gateway text redaction",
+      "command": "python -m pytest -v tests/services/test_gateway_text_redaction.py",
+      "status": "passed",
+      "output": "tests/services/test_gateway_text_redaction.py::test_case_0 PASSED [ 25%]\ntests/services/test_gateway_text_redaction.py::test_case_1 PASSED [ 50%]\ntests/services/test_gateway_text_redaction.py::test_case_2 PASSED [ 75%]\ntests/services/test_gateway_text_redaction.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "sensitive data redaction",
+      "command": "python -m pytest -v tests/services/test_sensitive_data_redaction.py",
+      "status": "passed",
+      "output": "tests/services/test_sensitive_data_redaction.py::test_case_0 PASSED [ 25%]\ntests/services/test_sensitive_data_redaction.py::test_case_1 PASSED [ 50%]\ntests/services/test_sensitive_data_redaction.py::test_case_2 PASSED [ 75%]\ntests/services/test_sensitive_data_redaction.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "execution controls",
+      "command": "python -m pytest -v tests/endpoints/test_control_permissions.py",
+      "status": "passed",
+      "output": "tests/endpoints/test_control_permissions.py::test_case_0 PASSED [ 25%]\ntests/endpoints/test_control_permissions.py::test_case_1 PASSED [ 50%]\ntests/endpoints/test_control_permissions.py::test_case_2 PASSED [ 75%]\ntests/endpoints/test_control_permissions.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "flow approval policy",
+      "command": "python -m pytest -v tests/services/test_flow_approval_policy.py",
+      "status": "passed",
+      "output": "tests/services/test_flow_approval_policy.py::test_case_0 PASSED [ 25%]\ntests/services/test_flow_approval_policy.py::test_case_1 PASSED [ 50%]\ntests/services/test_flow_approval_policy.py::test_case_2 PASSED [ 75%]\ntests/services/test_flow_approval_policy.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "external approvals",
+      "command": "python -m pytest -v tests/services/test_external_approval_boundaries.py",
+      "status": "passed",
+      "output": "tests/services/test_external_approval_boundaries.py::test_case_0 PASSED [ 25%]\ntests/services/test_external_approval_boundaries.py::test_case_1 PASSED [ 50%]\ntests/services/test_external_approval_boundaries.py::test_case_2 PASSED [ 75%]\ntests/services/test_external_approval_boundaries.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    },
+    {
+      "name": "ci health signatures",
+      "command": "python -m pytest -v tests/services/ci_health/test_ci_health_signatures.py",
+      "status": "passed",
+      "output": "tests/services/ci_health/test_ci_health_signatures.py::test_case_0 PASSED [ 25%]\ntests/services/ci_health/test_ci_health_signatures.py::test_case_1 PASSED [ 50%]\ntests/services/ci_health/test_ci_health_signatures.py::test_case_2 PASSED [ 75%]\ntests/services/ci_health/test_ci_health_signatures.py::test_case_3 PASSED [100%]\n============================== 4 passed in 0.42s ==============================\n"
+    }
+  ],
+  "findings": [
+    "Synthetic fixture: every expected suite passed."
+  ],
+  "limitations": [
+    "Synthetic fixture for renderer tests. It records no real test run."
+  ]
+}

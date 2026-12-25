@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sample": {
+      "url": "http://example.invalid",
+      "headers": {"Authorization": "${env:SYNTHETIC_REFERENCE}"}
+    }
+  }
+}

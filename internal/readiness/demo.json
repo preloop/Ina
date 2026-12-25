@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "organization": "Example Parcel Co",
+  "service": {
+    "name": "Example Parcel Tracker",
+    "boundary": "Hosted tracking API, web console and the production database. Excludes the marketing site and office IT"
+  },
+  "objective": {
+    "type": "review_period",
+    "as_of": "2026-07-15",
+    "period_start": "2026-01-01",
+    "period_end": "2026-06-30"
+  },
+  "optional_categories": ["availability", "confidentiality"],
+  "scope": {
+    "delivery":"saas", "data_classes":["account","transaction"], "excluded":["marketing","office_it"],
+    "commitments": "Keep tracking available and restrict shipment details to authorized accounts.",
+    "data_flow": "The API accepts parcel updates. Workers store events in the database and send status changes to the console.",
+    "people": "Platform operators support deployments and the support team handles requests.",
+    "procedures": "Review releases, rehearse recovery and triage alerts on call.",
+    "assumptions": "Customer administrators maintain contact lists. Confirm this during onboarding.",
+    "responsibilities": [
+      {"party":"team","activity":"recovery","detail":"Schedule snapshots and run restore drills."},
+      {"party":"customer","activity":"access","detail":"Remove departed console users."},
+      {"party":"provider","activity":"infrastructure","detail":"Maintain physical hosts and replace failed disks."}
+    ]
+  },
+  "applicability": [
+    {"catalog_id":"IAM-03","decision":"include","reason":"Operators can access production.","control_id":"AR-1"},
+    {"catalog_id":"CHG-01","decision":"include","reason":"Releases use protected branches.","control_id":"CH-1"},
+    {"catalog_id":"AVL-02","decision":"include","reason":"The service relies on backups.","control_id":"BK-1"},
+    {"catalog_id":"VEN-03","decision":"include","reason":"Hosting is outsourced.","control_id":"VR-1"},
+    {"catalog_id":"DAT-04","decision":"include","reason":"Tracking events expire."},
+    {"catalog_id":"AIG-01","decision":"exclude","reason":"No model is used within this boundary."}
+  ],
+  "systems": [
+    {"kind":"api", "name": "Tracking API", "description": "Public API and background workers", "owner": "Platform lead"},
+    {"kind":"application", "name": "Web console", "description": "Customer-facing console", "owner": "Product engineering lead"},
+    {"kind":"database", "name": "Production database", "description": "Managed relational database", "owner": ""}
+  ],
+  "vendors": [
+    {"name": "Example Cloud", "service": "Hosting and managed database", "owner": "Platform lead", "reviewed": "2026-03-12",
+      "method":"carve_out", "boundary":"Provider operates hardware outside this review. The team owns database permissions and reviews the provider report."},
+    {"name": "Example Mailer", "service": "Transactional email", "owner": "Product engineering lead", "reviewed": "2025-09-02"},
+    {"name": "Example Pager", "service": "On-call alerting", "owner": "", "reviewed": ""}
+  ],
+  "controls": [
+    {
+      "id": "AR-1",
+      "area": "access_reviews",
+      "description": "Quarterly review of production access",
+      "owner": "Security lead",
+      "design": {"document": "Access control policy v3", "approved": "2025-11-20", "human_confirmed":true},
+      "evidence": [
+        {"date": "2025-12-18", "description": "Q4 access review sign-off", "reference": "REVIEW-104"},
+        {"date": "2026-03-30", "description": "Q1 access review sign-off", "reference": "REVIEW-131"},
+        {"date": "2026-06-29", "description": "Q2 access review sign-off", "reference": "REVIEW-158"}
+      ]
+    },
+    {
+      "id": "CH-1",
+      "area": "changes",
+      "description": "Peer review and approval before every production release",
+      "owner": "Platform lead",
+      "design": {"document": "Change management procedure v2", "approved": "2025-10-06", "human_confirmed":true},
+      "evidence": []
+    },
+    {
+      "id": "IN-1",
+      "area": "incidents",
+      "description": "Incidents are recorded, triaged and reviewed afterwards",
+      "owner": "",
+      "design": {"document": "", "approved": ""},
+      "evidence": [
+        {"date": "2026-02-11", "description": "Post-incident review for a delayed-notification incident", "reference": "INC-007"}
+      ]
+    },
+    {
+      "id": "BK-1",
+      "area": "backups",
+      "category": "availability",
+      "description": "Daily database backups with a restore rehearsal every quarter",
+      "owner": "Platform lead",
+      "design": {"document": "Backup and restore runbook", "approved": "2026-07-03"},
+      "evidence": [
+        {"date": "2026-05-14", "description": "Restore rehearsal record", "reference": "RESTORE-012"},
+        {"date": "2026-07-08", "description": "Restore rehearsal record", "reference": "RESTORE-013"}
+      ]
+    },
+    {
+      "id": "VR-1",
+      "area": "vendor_reviews",
+      "description": "Annual review of vendors that handle service data",
+      "owner": "Security lead",
+      "design": {"document": "Vendor management policy", "approved": "", "human_confirmed":false},
+      "evidence": [
+        {"date": "2026-03-12", "description": "Example Cloud assurance report reviewed", "reference": "VENDOR-021"},
+        {"kind":"interview","date":"2026-04-04","description":"Walkthrough with a supplier reviewer","reference":"INT-004","human_confirmed":false}
+      ]
+    }
+  ],
+  "reviews": [
+    {"activity":"joiners","owner":"Identity lead","cadence":"monthly","windows":[
+      {"start":"2026-01-01","end":"2026-01-31","source":"HR-JAN","population":2,"reconciled":true,"samples":["JOIN-1","JOIN-2"],"reviewed":"2026-01-31"},
+      {"start":"2026-03-01","end":"2026-03-31","source":"HR-MAR","population":0,"reconciled":true,"reviewed":"2026-03-31"},
+      {"start":"2026-04-01","end":"2026-04-30","source":"HR-APR","population":0,"reviewed":"2026-04-30"},
+      {"start":"2026-05-01","end":"2026-05-31","source":"HR-MAY","population":3,"reconciled":true,"target":2,"samples":["JOIN-3"],"reviewed":"2026-05-31"},
+      {"start":"2026-06-01","end":"2026-06-30","source":"HR-JUN","population":1,"reconciled":true,"samples":["JOIN-4"],"reviewed":"2026-07-02"}
+    ]},
+    {"activity":"leavers","owner":"Identity lead","cadence":"quarterly","windows":[
+      {"start":"2026-01-01","end":"2026-03-31","source":"EXITS-Q1","population":2,"reconciled":true,"samples":["EXIT-1","EXIT-1"],"reviewed":"2026-03-31"},
+      {"start":"2026-04-01","end":"2026-06-30","source":"EXITS-Q2","population":0,"reconciled":true,"reviewed":"2026-06-30"}
+    ]},
+    {"activity":"changes","owner":"Platform lead","cadence":"quarterly","windows":[
+      {"start":"2026-01-01","end":"2026-03-31","source":"MERGES-Q1","population":30,"reconciled":true,"target":3,"samples":["CHANGE-1","CHANGE-2"],"reviewed":"2026-03-31"},
+      {"start":"2026-04-01","end":"2026-06-30","source":"MERGES-Q2","population":14,"reconciled":false,"target":2}
+    ]},
+    {"activity":"training","owner":"People lead","cadence":"annually","windows":[
+      {"start":"2026-01-01","end":"2026-06-30","source":"TRAINING-H1","population":8,"reconciled":true,"target":2,"samples":["COURSE-1","COURSE-2"],"reviewed":"2026-06-30"}
+    ]},
+    {"activity":"incidents","owner":"On-call lead","cadence":"quarterly","windows":[
+      {"start":"2026-01-01","end":"2026-03-31","source":"LOG-Q1","population":1,"reconciled":true,"samples":["INC-007"],"reviewed":"2026-03-31"},
+      {"start":"2026-04-01","end":"2026-06-30","source":"LOG-Q2","population":0,"reconciled":true,"reviewed":"2026-06-30"}
+    ]},
+    {"activity":"restores","owner":"Platform lead","cadence":"quarterly","windows":[
+      {"start":"2026-04-01","end":"2026-06-30","source":"DRILLS-Q2","population":1,"reconciled":true,"samples":["RESTORE-012"],"reviewed":"2026-06-30"}
+    ]},
+    {"activity":"suppliers","owner":"Security lead","cadence":"annually","windows":[
+      {"start":"2026-01-01","end":"2026-06-30","source":"SUPPLIERS-H1","population":3,"reconciled":true,"samples":["VENDOR-021"],"reviewed":"2026-06-30"}
+    ]}
+  ],
+  "changes": [
+    {"date":"2026-02-10","kind":"release","control_id":"CH-1","reference":"CHANGE-1","detail":"Added asynchronous delivery updates."},
+    {"date":"2026-05-14","kind":"procedure","control_id":"BK-1","reference":"RESTORE-012","detail":"Revised the restore checklist after a rehearsal."}
+  ],
+  "exceptions": [
+    {"control_id":"CH-1","reference":"EX-01","reason":"Emergency release pending second review.","approver":"Engineering lead","granted":"2026-02-10","expires":"2026-02-17"}
+  ],
+  "tasks": [
+    {"title": "Assign an owner for the production database", "owner": "Platform lead", "due": "2026-06-15", "done": false},
+    {"title": "Write the incident response procedure", "owner": "", "due": "2026-08-01", "done": false},
+    {"title": "Export release approvals for the review period", "owner": "Platform lead", "due": "2026-07-14", "done": false},
+    {"title": "Approve the vendor management policy", "owner": "Security lead", "due": "", "done": false},
+    {"title": "Enable quarterly access review reminders", "owner": "Security lead", "due": "2026-02-01", "done": true}
+  ]
+}

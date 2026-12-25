@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "engagement": "ENG-2026-001",
+  "provider": "Example Testing Cooperative (fictional)",
+  "findings": [
+    {
+      "id": "F-1",
+      "title": "Parcel lookup returns another tenant's record",
+      "severity": "high",
+      "target": "T-1",
+      "location": "GET /v1/parcels/{id}",
+      "description": "The synthetic tenant A session could read a parcel created by tenant B.",
+      "recommendation": "Check tenant ownership before returning a parcel.",
+      "evidence": [
+        {"label": "EV-1 request transcript", "sha256": "1111111111111111111111111111111111111111111111111111111111111111"}
+      ]
+    },
+    {
+      "id": "F-2",
+      "title": "Console session stays valid after sign-out",
+      "severity": "medium",
+      "target": "T-2",
+      "location": "Sign-out flow",
+      "description": "A copied synthetic session was accepted for 20 minutes after sign-out.",
+      "recommendation": "Invalidate the server-side session at sign-out.",
+      "evidence": [
+        {"label": "EV-2 session timeline", "sha256": "2222222222222222222222222222222222222222222222222222222222222222"}
+      ]
+    },
+    {
+      "id": "F-3",
+      "title": "Export link remains usable for seven days",
+      "severity": "medium",
+      "target": "T-2",
+      "location": "Export dialog",
+      "description": "An export link opened without a session until it expired.",
+      "recommendation": "Bind export links to the requesting account.",
+      "evidence": [
+        {"label": "EV-3 link expiry note", "sha256": "3333333333333333333333333333333333333333333333333333333333333333"}
+      ]
+    },
+    {
+      "id": "F-4",
+      "title": "Verbose error discloses a component version",
+      "severity": "low",
+      "target": "T-1",
+      "location": "Malformed parcel id",
+      "description": "The staging error page named a component version.",
+      "recommendation": "Return a generic error.",
+      "evidence": [
+        {"label": "EV-4 response sample", "sha256": "4444444444444444444444444444444444444444444444444444444444444444"}
+      ]
+    }
+  ]
+}

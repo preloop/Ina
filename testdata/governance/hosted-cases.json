@@ -1,0 +1,88 @@
+[
+  {
+    "name": "complete"
+  },
+  {
+    "name": "missing deployment binding",
+    "replace": {"deployment": null},
+    "gap": "deployment image digest"
+  },
+  {
+    "name": "binding observed after the sample",
+    "replace": {
+      "deployment": {
+        "image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source_sha": "0123456789abcdef0123456789abcdef01234567",
+        "deployment_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "method": "deployment_record",
+        "observed_at": "2026-12-01T10:05:01.100000Z",
+        "timing": "after"
+      }
+    },
+    "timing": "after"
+  },
+  {
+    "name": "two votes",
+    "replace": {
+      "votes": [
+        {"audit":"audit-3","request":"req-2","reviewer":"actor-2","decision":"approve","at":"2026-12-01T10:02:00Z","scripted":true},
+        {"audit":"audit-6","request":"req-2","reviewer":"actor-3","decision":"approve","at":"2026-12-01T10:02:01Z","scripted":true}
+      ]
+    },
+    "gap": "exactly one reviewer vote"
+  },
+  {
+    "name": "reviewer equals agent",
+    "replace": {
+      "votes": [
+        {"audit":"audit-3","request":"req-2","reviewer":"actor-1","decision":"approve","at":"2026-12-01T10:02:00Z","scripted":true}
+      ]
+    },
+    "gap": "differ from the agent"
+  },
+  {
+    "name": "receiver count two",
+    "replace": {
+      "receiver": {
+        "approved_marker": "marker-1",
+        "approved_count": 2,
+        "before_vote_count": 0,
+        "declined_marker": "marker-2",
+        "declined_count": 0,
+        "observed_at": "2026-12-01T10:04:59.001Z"
+      }
+    },
+    "gap": "exactly one approved marker"
+  },
+  {
+    "name": "declined marker present",
+    "replace": {
+      "receiver": {
+        "approved_marker": "marker-1",
+        "approved_count": 1,
+        "before_vote_count": 0,
+        "declined_marker": "marker-2",
+        "declined_count": 1,
+        "observed_at": "2026-12-01T10:04:59.001Z"
+      }
+    },
+    "gap": "zero declined markers"
+  },
+  {
+    "name": "stale",
+    "as_of": "2026-12-09T09:59:59.900000001Z",
+    "gap": "eight days"
+  },
+  {
+    "name": "revision mismatch",
+    "pin": "ffffffffffffffffffffffffffffffffffffffff",
+    "gap": "current revision"
+  },
+  {
+    "name": "evidence digest mismatch",
+    "replace": {
+      "input_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "gap": "input SHA-256"
+  }
+]

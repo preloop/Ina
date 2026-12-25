@@ -1,0 +1,12 @@
+/dist/
+/.ina-build.*/
+*.pem
+*.key
+*.p8
+*.p12
+*.pkcs8
+*.der
+.env
+.env.*
+id_ed25519*
+id_rsa*

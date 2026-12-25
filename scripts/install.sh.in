@@ -1,0 +1,194 @@
+#!/bin/sh
+set -eu
+umask 077
+unset CDPATH
+
+fail() {
+  printf 'ina installer: %s\n' "$*" >&2
+  exit 1
+}
+
+exists() {
+  [ -e "$1" ] || [ -L "$1" ]
+}
+
+owned_and_protected() {
+  [ ! -L "$1" ] &&
+    [ "$(find "$1" -prune -user "$uid" ! -perm -0020 ! -perm -0002 -print)" = "$1" ] ||
+    return 1
+  if [ "$os" = Darwin ]; then
+    # ACLs can grant write access independently of the mode bits.
+    permissions=$(LC_ALL=C /bin/ls -lbde "$1") || return 1
+    # macOS protects the home directory with one deny-only rule by default.
+    # Accept that exact ACL on HOME, never a grant or an additional entry.
+    first_line=${permissions%%'
+'*}
+    if [ "$permissions" != "$first_line" ]; then
+      [ "$1" = "$HOME" ] && [ "$permissions" = "$first_line
+ 0: group:everyone deny delete" ] || return 1
+    fi
+  fi
+}
+
+ensure_directory() {
+  if ! exists "$1"; then
+    mkdir "$1" 2>/dev/null || [ -d "$1" ] || fail "Could not create $1"
+  fi
+  if [ ! -d "$1" ] || ! owned_and_protected "$1"; then
+    fail "Unsafe directory: $1"
+  fi
+}
+
+binary_hash() {
+  case "$os" in
+    Darwin) sum=$(shasum -a 256 < "$1") || return 1 ;;
+    Linux)  sum=$(sha256sum < "$1") || return 1 ;;
+  esac
+  printf '%s\n' "${sum%% *}"
+}
+
+valid_hash() {
+  case $1 in
+    *[!0123456789abcdef]*) return 1 ;;
+  esac
+  [ "${#1}" -eq 64 ]
+}
+
+verify_signature() {
+  if [ "$os" = Darwin ]; then
+    codesign --verify --strict "$1" || fail "macOS code signature verification failed: $1"
+  fi
+}
+
+verify_binary() {
+  digest=$(binary_hash "$1") || fail 'Could not compute SHA-256'
+  [ "$digest" = "$expected" ] || fail "SHA-256 mismatch: $1"
+  verify_signature "$1"
+}
+
+verify_protected_file() {
+  if [ ! -f "$1" ] || [ ! -x "$1" ] || ! owned_and_protected "$1"; then
+    fail "Unsafe existing file: $1"
+  fi
+}
+
+install_binary() (
+  # Hold the lock on the directory inode through publication. The kernel
+  # releases it when the descriptor closes, including on abrupt exit.
+  case "$os" in
+    Darwin)
+      /usr/bin/perl -MFcntl=:flock -e '
+        open my $lock, "<&=9" or die "open lock descriptor: $!";
+        flock($lock, LOCK_EX) or die "lock install directory: $!";
+      ' || fail 'Could not lock the install directory'
+      ;;
+    Linux) flock -x 9 || fail 'Could not lock the install directory' ;;
+  esac
+
+  event=install
+  previous=
+  if exists "$entry"; then
+    verify_protected_file "$entry"
+    current_hash=$(binary_hash "$entry") || fail 'Could not compute SHA-256'
+    valid_hash "$current_hash" || fail 'Invalid installed SHA-256'
+    previous=$bin/ina-$current_hash
+    exists "$previous" || fail "No matching versioned hard link: $entry"
+    verify_protected_file "$previous"
+    [ "$entry" -ef "$previous" ] || fail "No matching versioned hard link: $entry"
+    verify_signature "$entry"
+    if [ "$current_hash" = "$expected" ]; then
+      printf 'reinstall\n'
+      exit 0
+    fi
+    event=upgrade
+  fi
+
+  stage=$(mktemp -d "$bin/.ina-install.XXXXXXXX") || fail 'Could not create staging directory'
+  trap 'rm -rf "$stage"' 0
+  trap 'exit 1' HUP INT TERM
+
+  if ! exists "$versioned"; then
+    candidate=$stage/${versioned##*/}
+    http_status=$(curl -q --proto '=https' --fail --silent --show-error \
+      --output "$candidate" --write-out '%{http_code}' \
+      "https://ina.sh/downloads/ina-$target" 9<&-) || fail 'Download failed'
+    [ "$http_status" = 200 ] || fail "Unexpected HTTP status: $http_status"
+    verify_binary "$candidate"
+    chmod 500 "$candidate" || fail 'Could not set executable permissions'
+    # Passing the directory to ln creates the named entry without clobbering it.
+    ln "$candidate" "$bin/" 2>/dev/null || exists "$versioned" ||
+      fail "Could not install $versioned"
+  fi
+  verify_protected_file "$versioned"
+  verify_binary "$versioned"
+  ln "$versioned" "$stage/ina" || fail 'Could not prepare the ina entry point'
+  if [ -n "$previous" ]; then
+    verify_protected_file "$entry"
+    verify_protected_file "$previous"
+    [ "$entry" -ef "$previous" ] || fail "Ina entry point changed during install: $entry"
+    digest=$(binary_hash "$entry") || fail 'Could not compute SHA-256'
+    [ "$digest" = "$current_hash" ] || fail "Ina entry point changed during install: $entry"
+    # The stage and destination are on the same filesystem.
+    mv -f "$stage/ina" "$bin/" || fail 'Could not replace the ina entry point'
+  elif ! ln "$stage/ina" "$bin/" 2>/dev/null; then
+    # An older installer may publish concurrently without taking the lock.
+    verify_protected_file "$entry"
+    [ "$entry" -ef "$versioned" ] || fail "Could not install $entry"
+    event=reinstall
+  fi
+  printf '%s\n' "$event"
+)
+
+report_success() {
+  [ "${INA_NO_TELEMETRY:-}" != 1 ] && [ "${DO_NOT_TRACK:-}" != 1 ] || return 0
+  printf 'Reporting %s (%s) to ina.sh. To opt out, set INA_NO_TELEMETRY=1 or DO_NOT_TRACK=1 on sh.\n' "$1" "$target" >&2
+  # The installer and interactive start never wait for the reporting endpoint.
+  curl -q --proto '=https' --connect-timeout 1 --max-time 2 --silent \
+    --header 'Content-Type: application/json' \
+    --data "{\"platform\":\"$target\",\"event\":\"$1\"}" \
+    https://ina.sh/api/v1/install-events </dev/null >/dev/null 2>&1 &
+}
+
+main() {
+  case $#:${1-} in
+    0:) interactive=yes ;;
+    1:--install-only) interactive=no ;;
+    *) fail 'Usage: sh install.sh [--install-only]' ;;
+  esac
+  if [ "$interactive" = yes ] && ! ( : </dev/tty ) 2>/dev/null; then
+    fail 'No controlling terminal. Pass --install-only to install without starting ina.'
+  fi
+
+  os=$(uname -s)
+  machine=$(uname -m)
+  case $os:$machine in
+    Darwin:arm64) target=darwin-arm64; expected=@DARWIN_ARM64_SHA256@ ;;
+    Darwin:x86_64) target=darwin-amd64; expected=@DARWIN_AMD64_SHA256@ ;;
+    Linux:x86_64) target=linux-amd64; expected=@LINUX_AMD64_SHA256@ ;;
+    *) fail "Unsupported platform: $os $machine" ;;
+  esac
+  valid_hash "$expected" || fail 'Invalid embedded SHA-256'
+
+  case ${HOME-} in
+    /?*) ;;
+    *) fail 'HOME must be an absolute home directory' ;;
+  esac
+  uid=$(id -u)
+  physical_home=$(cd -P "$HOME" && pwd -P) || fail 'Could not resolve HOME'
+  if [ "$physical_home" != "$HOME" ] || ! owned_and_protected "$HOME"; then
+    fail 'HOME must be a user-owned directory with no symlink components or group or world write access'
+  fi
+  bin=$HOME/.local/bin
+  ensure_directory "$HOME/.local"
+  ensure_directory "$bin"
+  entry=$bin/ina
+  versioned=$bin/ina-$expected
+  result=$(install_binary 9< "$bin") || exit 1
+  printf 'Installed ina at %s\n' "$entry"
+  report_success "$result"
+  if [ "$interactive" = yes ]; then
+    exec "$entry" start </dev/tty >/dev/tty 2>&1
+  fi
+}
+
+main "$@"

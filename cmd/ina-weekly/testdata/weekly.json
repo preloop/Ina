@@ -1,0 +1,62 @@
+{
+  "service": "preloop",
+  "week": "2026-12-14",
+  "as_of": "2026-12-22T06:00:00Z",
+  "oss_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "ee_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tested_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "deployed_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "controls": [
+    {
+      "id": "release",
+      "claim": "Reviewed release",
+      "owner": "engineering",
+      "environment": "production",
+      "population": 2,
+      "sample": 2,
+      "observed_at": "2026-12-20T12:00:00Z",
+      "expires_at": "2026-12-27T12:00:00Z",
+      "evidence_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "result": "met"
+    },
+    {
+      "id": "access",
+      "claim": "Reviewed release",
+      "owner": "engineering",
+      "environment": "production",
+      "population": 2,
+      "sample": 1,
+      "observed_at": "2026-12-20T12:00:00Z",
+      "expires_at": "2026-12-27T12:00:00Z",
+      "evidence_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "result": "exception"
+    },
+    {
+      "id": "restore",
+      "claim": "Reviewed release",
+      "owner": "engineering",
+      "environment": "production",
+      "population": 2,
+      "sample": 2,
+      "observed_at": "2026-12-20T12:00:00Z",
+      "expires_at": "2026-12-22T06:00:00Z",
+      "evidence_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "result": "met"
+    },
+    {
+      "id": "training"
+    },
+    {
+      "id": "changes",
+      "claim": "Reviewed release",
+      "owner": "engineering",
+      "environment": "production",
+      "population": 2,
+      "sample": 1,
+      "observed_at": "2026-12-20T12:00:00Z",
+      "expires_at": "2026-12-27T12:00:00Z",
+      "evidence_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "result": "met"
+    }
+  ]
+}

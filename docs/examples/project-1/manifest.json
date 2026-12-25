@@ -1,0 +1,98 @@
+{
+  "Schema": 1,
+  "Evaluator": "1.0",
+  "Scope": "project-1 / root-only inventory v1; operator-supplied revision and dirty state, not Git-verified",
+  "Revision": "unknown",
+  "Dirty": "unknown",
+  "Agent": "none",
+  "Analysis": "not requested",
+  "Limitations": "Self-reported evidence only. No independent assurance or remote verification. Compare only the same scope and pack.",
+  "Time": "2026-12-12T14:32:45.931161Z",
+  "Pack": {
+    "Version": 1,
+    "Digest": "62b9cda2266dc0c2566299c2691177b82b5fa6498123a0523fcfeb5f5a1dc403",
+    "Freshness": "unknown"
+  },
+  "Complete": true,
+  "Results": [
+    {
+      "ID": "lock",
+      "Status": "pass",
+      "Reason": "Lock evidence present; contents not validated",
+      "Next": "",
+      "Mandatory": true,
+      "Evidence": [
+        {
+          "ID": "lock-4",
+          "Digest": "ea9a23d9f339567d8d18b410ab02b4b637c42c046ca87c3b3994b25a1a508e75"
+        }
+      ]
+    },
+    {
+      "ID": "ci",
+      "Status": "pass",
+      "Reason": "CI file, check declaration and recorded pass present",
+      "Next": "",
+      "Mandatory": true,
+      "Evidence": [
+        {
+          "ID": "ci-1",
+          "Digest": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+        },
+        {
+          "ID": "ci-2",
+          "Digest": "e1225551e2605d745e195a29252cc5530370113eaa2d9efb27a97fbd27c61bc6"
+        }
+      ]
+    },
+    {
+      "ID": "policy",
+      "Status": "pass",
+      "Reason": "Policy file present; publication not verified",
+      "Next": "",
+      "Mandatory": false,
+      "Evidence": [
+        {
+          "ID": "policy-1",
+          "Digest": "ad56ceaa08bfd5fb0d7ce7438a1d5e52647709376c83354456cf0b5968983e5c"
+        }
+      ]
+    },
+    {
+      "ID": "provenance",
+      "Status": "pass",
+      "Reason": "Revision and artifact recorded; binding and deployment unverified",
+      "Next": "",
+      "Mandatory": true,
+      "Evidence": [
+        {
+          "ID": "provenance-1",
+          "Digest": "6919e9c6741feb566467f8741493c76c5a6736025280cb9f7829393554463e3b"
+        }
+      ]
+    },
+    {
+      "ID": "restore",
+      "Status": "pass",
+      "Reason": "Rehearsal recorded within 90 days",
+      "Next": "",
+      "Mandatory": false,
+      "Evidence": [
+        {
+          "ID": "restore-1",
+          "Digest": "d3346a60677d34895c4aed263371cf30de0ff9964e650ea9679f27f1ffe4ade9"
+        }
+      ]
+    }
+  ],
+  "Summary": {
+    "Applicable": 5,
+    "Passed": 5,
+    "Failed": 0,
+    "Unknown": 0,
+    "Excluded": 0,
+    "Verified": "5/5",
+    "Coverage": "100.0%",
+    "Blockers": null
+  }
+}

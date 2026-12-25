@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "input_sha256": "016c0bc6e8c7d778bc8393cc6bb8a81cfcf6a45286dd74ee8b183bd48bb589df",
+  "deployment": {
+    "image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source_sha": "0123456789abcdef0123456789abcdef01234567",
+    "deployment_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "method": "runtime_metadata",
+    "observed_at": "2026-12-01T10:01:00.120000Z",
+    "timing": "during"
+  },
+  "credential": {
+    "id": "cred-1",
+    "agent": "actor-1",
+    "assignment": "assignment-1"
+  },
+  "assignment": {
+    "id": "assignment-1",
+    "dataset": "data-3",
+    "tool_set": "set-1"
+  },
+  "tool_set": {
+    "id": "set-1",
+    "read_tool": "tool-1",
+    "write_tool": "tool-2",
+    "revision_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "selection": {
+    "before": {
+      "assignment": "assignment-1",
+      "tool_set": "set-1",
+      "revision_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "at": "2026-12-01T09:59:59.900000Z"
+    },
+    "between": {
+      "assignment": "assignment-1",
+      "tool_set": "set-1",
+      "revision_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "at": "2026-12-01T10:03:10Z"
+    },
+    "after": {
+      "assignment": "assignment-1",
+      "tool_set": "set-1",
+      "revision_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "at": "2026-12-01T10:05:00.000000Z"
+    }
+  },
+  "read": {
+    "credential": "cred-1",
+    "request": "req-1",
+    "audit": "audit-1"
+  },
+  "hold": {
+    "credential": "cred-1",
+    "request": "req-2",
+    "audit": "audit-2",
+    "marker": "marker-1"
+  },
+  "votes": [
+    {
+      "audit": "audit-3",
+      "request": "req-2",
+      "reviewer": "actor-2",
+      "decision": "approve",
+      "at": "2026-12-01T10:02:00Z",
+      "scripted": true
+    }
+  ],
+  "execution": {
+    "kind": "original_call",
+    "audit": "audit-2",
+    "approved_request": "req-2",
+    "marker": "marker-1",
+    "at": "2026-12-01T10:03:00Z",
+    "final_event": "completion"
+  },
+  "receiver": {
+    "approved_marker": "marker-1",
+    "approved_count": 1,
+    "before_vote_count": 0,
+    "declined_marker": "marker-2",
+    "declined_count": 0,
+    "observed_at": "2026-12-01T10:04:59.001Z"
+  },
+  "refused": {
+    "credential": "cred-1",
+    "request": "req-3",
+    "audit": "audit-4",
+    "tool": "tool-3",
+    "reason": "tool_not_in_set",
+    "at": "2026-12-01T10:03:20.050Z"
+  },
+  "declined": {
+    "credential": "cred-1",
+    "request": "req-4",
+    "audit": "audit-5",
+    "tool": "tool-2",
+    "marker": "marker-2",
+    "held_at": "2026-12-01T10:04:00.010Z",
+    "at": "2026-12-01T10:04:00.123400Z",
+    "terminal": "declined",
+    "executed": false
+  }
+}

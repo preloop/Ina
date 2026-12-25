@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "ENG-2026-001",
+  "service": "Parcel tracking service",
+  "owner": {
+    "organization": "Example Parcel Operator (fictional)",
+    "signatory": "Head of engineering",
+    "public_key": "",
+    "verification": {
+      "method": "registry_and_callback",
+      "identity_reference": "KYB-12 registry extract and callback note",
+      "rights_reference": "LEGAL-31 system ownership statement",
+      "verified_by": "Engagement coordinator",
+      "verified_on": "2026-05-28"
+    }
+  },
+  "provider": {
+    "organization": "Example Testing Cooperative (fictional)",
+    "reviewer": "Lead reviewer",
+    "public_key": "",
+    "qualification": {
+      "by": "Security lead",
+      "on": "2026-05-29",
+      "reference": "VENDOR-7 experience and insurance check"
+    },
+    "independence": {
+      "common_ownership": false,
+      "conflicts": "None declared",
+      "reference": "VENDOR-8 signed independence statement",
+      "assessed_on": "2026-05-29"
+    },
+    "naming_permission": "VENDOR-9 written permission to be named"
+  },
+  "scope": [
+    {
+      "id": "T-1",
+      "kind": "HTTP API",
+      "target": "api.tracking.example.test",
+      "environment": "Staging copy with synthetic parcels",
+      "hosting": "owner",
+      "permission_reference": ""
+    },
+    {
+      "id": "T-2",
+      "kind": "Web application",
+      "target": "console.tracking.example.test",
+      "environment": "Staging copy with synthetic parcels",
+      "hosting": "third_party",
+      "permission_reference": "HOST-4 hosting provider permission"
+    },
+    {
+      "id": "T-3",
+      "kind": "Database configuration review",
+      "target": "Tracking database in staging",
+      "environment": "Read-only configuration export",
+      "hosting": "owner",
+      "permission_reference": ""
+    }
+  ],
+  "exclusions": [
+    "Production systems and customer records",
+    "Marketing site and office IT"
+  ],
+  "restrictions": [
+    "No denial of service or load testing",
+    "No social engineering or physical access"
+  ],
+  "window": {
+    "start": "2026-06-15",
+    "end": "2026-06-26"
+  },
+  "retest_window": {
+    "start": "2026-07-20",
+    "end": "2026-07-31"
+  },
+  "emergency_contacts": [
+    {
+      "party": "owner",
+      "role": "Duty engineer",
+      "channel": "duty@tracking.example.test",
+      "hours": "All hours in both windows"
+    },
+    {
+      "party": "provider",
+      "role": "Test coordinator",
+      "channel": "coordinator@testing.example.test",
+      "hours": "08:00 to 18:00 UTC"
+    }
+  ],
+  "legal_review": {
+    "by": "Legal counsel",
+    "on": "2026-05-30",
+    "reference": "LEGAL-32 engagement terms"
+  },
+  "oversight": {
+    "by": "Risk owner outside engineering",
+    "on": "2026-05-30",
+    "reference": "RISK-5 oversight assignment"
+  },
+  "handling": {
+    "confidentiality_reference": "NDA-3 mutual confidentiality agreement",
+    "delete_by": "2026-09-30"
+  },
+  "buyer_wording": {
+    "scope": "Staging copies of the tracking API, the web console and the database configuration",
+    "exclusions": "Production systems, customer records, the marketing site and office IT"
+  }
+}

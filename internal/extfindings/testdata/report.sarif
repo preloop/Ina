@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Example Review Tool (synthetic)",
+          "rules": [
+            {
+              "id": "EX100",
+              "shortDescription": {"text": "Response lacks a content security policy"},
+              "help": {"text": "Send a restrictive policy with every page."},
+              "defaultConfiguration": {"level": "warning"}
+            },
+            {
+              "id": "EX200",
+              "shortDescription": {"text": "Outdated TLS configuration"},
+              "properties": {"security-severity": "7.4"}
+            }
+          ]
+        }
+      },
+      "invocations": [{"executionSuccessful": true}],
+      "results": [
+        {
+          "ruleId": "EX100",
+          "ruleIndex": 0,
+          "message": {"text": "The console sign-in page sent no policy header."},
+          "locations": [{"physicalLocation": {"artifactLocation": {"uri": "console/sign-in"}, "region": {"startLine": 1}}}]
+        },
+        {
+          "ruleId": "EX200",
+          "ruleIndex": 1,
+          "message": {"text": "The staging console accepted an outdated protocol version."},
+          "locations": [{"physicalLocation": {"artifactLocation": {"uri": "console/listener"}}}]
+        },
+        {
+          "ruleId": "EX100",
+          "kind": "review",
+          "message": {"text": "The export page needs a manual check."}
+        },
+        {
+          "ruleId": "EX200",
+          "kind": "pass",
+          "message": {"text": "The API accepted current protocol versions only."}
+        }
+      ]
+    }
+  ]
+}

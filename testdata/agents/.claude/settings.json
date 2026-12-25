@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": ["Bash(*)"],
+    "defaultMode": "plan"
+  },
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://gateway.example.invalid"
+  }
+}

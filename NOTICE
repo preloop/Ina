@@ -1,0 +1,14 @@
+Ina CLI and public control pack format
+Copyright 2026 Ina contributors
+
+The Apache License, Version 2.0 in LICENSE applies to the client work
+identified in docs/client.md, including the baseline, fixtures, installer
+template and CI integrations. It grants no rights to the separate hosted
+service, admin site, deployment files or other excluded repository content.
+
+The catalog refers by identifier to OWASP Application Security Verification
+Standard 5.0 (OWASP Foundation) and Trust Services Criteria (AICPA).
+The mappings and control descriptions are Ina's own. No endorsement is implied.
+
+Compiled distributions include Go software developed by The Go Authors.
+Accompany binaries with the applicable Go and bundled component notices.

@@ -1,0 +1,67 @@
+{
+  "sanitized": true,
+  "source": "synthetic",
+  "policy": {
+    "revision": "policy-2",
+    "agent": "actor-1",
+    "dataset": "data-3",
+    "scope": "test-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "read_tool": "tool-1",
+    "write_tool": "tool-2",
+    "read": "allow",
+    "write": "require_approval"
+  },
+  "read": {
+    "revision": "policy-2",
+    "agent": "actor-1",
+    "dataset": "data-3",
+    "scope": "test-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "operation": "read",
+    "tool": "tool-1",
+    "request": "req-1",
+    "actor": "actor-1",
+    "decision": "allow",
+    "at": "2026-12-01T10:00:00Z"
+  },
+  "hold": {
+    "revision": "policy-2",
+    "agent": "actor-1",
+    "dataset": "data-3",
+    "scope": "test-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "operation": "write",
+    "tool": "tool-2",
+    "request": "req-2",
+    "actor": "actor-1",
+    "decision": "require_approval",
+    "at": "2026-12-01T10:01:00Z"
+  },
+  "approval": {
+    "revision": "policy-2",
+    "agent": "actor-1",
+    "dataset": "data-3",
+    "scope": "test-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "operation": "write",
+    "tool": "tool-2",
+    "request": "req-2",
+    "actor": "actor-2",
+    "decision": "approve",
+    "at": "2026-12-01T10:02:00Z"
+  },
+  "release": {
+    "revision": "policy-2",
+    "agent": "actor-1",
+    "dataset": "data-3",
+    "scope": "test-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "operation": "write",
+    "tool": "tool-2",
+    "request": "req-2",
+    "actor": "actor-1",
+    "decision": "allow",
+    "at": "2026-12-01T10:03:00Z"
+  }
+}
