@@ -31,13 +31,32 @@ notarized by Apple.
 ### Verify
 
 Each release has a manifest, `SHA256SUMS`, signed with an Ed25519 release key.
-Authenticate `public.pem` through a separate channel first. A key downloaded
-next to the files it verifies proves nothing on its own.
+The [source repository](https://github.com/preloop/Ina) and [ina.sh](https://ina.sh)
+are two channels. Get the fingerprint from the repository and download
+`public.pem` and the release files from ina.sh.
 
 ```sh
 for file in public.pem SHA256SUMS SHA256SUMS.sig ina-linux-amd64; do
   curl -fsSO "https://ina.sh/downloads/$file"
 done
+```
+
+Compute the SHA-256 fingerprint of the DER-encoded SubjectPublicKeyInfo.
+
+```sh
+openssl pkey -pubin -in public.pem -outform DER | shasum -a 256
+```
+
+The output hash must match the release key fingerprint below.
+
+```text
+fb3a005958d1365d1eb316a63e4ce74c27f09078e7d55265361b00d6a428e3b7
+```
+
+If the fingerprint differs, stop. Once it matches, verify the signature and
+the binary digest.
+
+```sh
 openssl pkeyutl -verify -rawin -pubin -inkey public.pem -in SHA256SUMS -sigfile SHA256SUMS.sig
 grep ' ina-linux-amd64$' SHA256SUMS | shasum -a 256 -c -
 ```
@@ -122,3 +141,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 [Apache License 2.0](LICENSE). [NOTICE](NOTICE) has attributions and
 [client source](docs/client.md) lists what the license covers.
+The release downloads include [license notices for the CLI binaries](https://ina.sh/downloads/NOTICES.txt).

@@ -67,7 +67,9 @@ shasum -a 256 "$work/ina-linux-amd64"
 Compare with the exact Linux entry in the verified manifest.
 
 `scripts/build-client.sh` builds all release files into `dist/downloads/`: the
-three binaries, `SHA256SUMS`, its signature, the public key and `install.sh`.
+three binaries, `NOTICES.txt`, `SHA256SUMS`, its signature, the public key
+and `install.sh`. The manifest covers the binaries and the notices file.
+The build requires the Go toolchain's `LICENSE` at `$(go env GOROOT)/LICENSE`.
 It needs macOS, for the Darwin code signatures, OpenSSL 3 or later and
 `INA_RELEASE_KEY` with the path of an Ed25519 PEM file outside the checkout.
 Use a disposable key to rehearse. `scripts/test-installer.sh` runs the build

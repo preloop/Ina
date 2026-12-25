@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the CLI binaries, the signed manifest and the installer.
+# Build the CLI binaries, notices, signed manifest and installer.
 set -eu
 set +x
 : "${INA_RELEASE_KEY:?Set INA_RELEASE_KEY to an external Ed25519 PEM file}"
@@ -30,6 +30,28 @@ openssl pkey -pubin -in "$downloads/public.pem" -text -noout | grep -qi ED25519 
 }
 # GOENV=off keeps persistent settings, such as linker flags, out of the build.
 export GOENV=off CGO_ENABLED=0 GOAMD64=v1 GOARM64=v8.0 GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+# The official distribution keeps the license in GOROOT. Homebrew keeps the
+# toolchain in libexec and the license one directory above it.
+goroot=$(go env GOROOT)
+go_license=
+for candidate in "$goroot/LICENSE" "$goroot/../LICENSE"; do
+  if [ -f "$candidate" ] && [ -r "$candidate" ] && grep -q 'The Go Authors' "$candidate"; then
+    go_license=$candidate
+    break
+  fi
+done
+if [ -z "$go_license" ]; then
+  printf 'Go toolchain license missing or unreadable at %s\n' "$goroot/LICENSE" >&2
+  exit 1
+fi
+{
+  cat NOTICE
+  printf '\nIna LICENSE (Apache License 2.0)\nhttps://github.com/preloop/Ina/blob/main/LICENSE\n'
+  cat LICENSE
+  printf '\nGo toolchain LICENSE\n'
+  printf 'The vendored golang.org/x packages in the Go standard library are covered by the same license.\n\n'
+  cat "$go_license"
+} > "$downloads/NOTICES.txt"
 for target in darwin-arm64 linux-amd64 darwin-amd64; do
   GOOS=${target%-*} GOARCH=${target#*-} \
     go build -trimpath -buildvcs=false -o "$downloads/ina-$target" ./cmd/ina
@@ -42,7 +64,7 @@ for binary in "$downloads"/ina-darwin-*; do
 done
 (
   cd "$downloads"
-  LC_ALL=C shasum -a 256 ina-darwin-amd64 ina-darwin-arm64 ina-linux-amd64 > SHA256SUMS
+  LC_ALL=C shasum -a 256 ina-darwin-amd64 ina-darwin-arm64 ina-linux-amd64 NOTICES.txt > SHA256SUMS
   openssl pkeyutl -sign -rawin -inkey "$INA_RELEASE_KEY" -in SHA256SUMS -out SHA256SUMS.sig
   openssl pkeyutl -verify -rawin -pubin -inkey public.pem -in SHA256SUMS -sigfile SHA256SUMS.sig
 )

@@ -17,7 +17,7 @@ mkdir -p "$temp/scripts" "$temp/cmd/ina" "$temp/mocks"
 cp "$root/scripts/build-client.sh" "$temp/scripts/"
 template=${INSTALLER_TEMPLATE:-$root/scripts/install.sh.in}
 cp "${INITIAL_INSTALLER_TEMPLATE:-$template}" "$temp/scripts/install.sh.in"
-cp "$root/go.mod" "$temp/"
+cp "$root/go.mod" "$root/NOTICE" "$root/LICENSE" "$temp/"
 cat > "$temp/cmd/ina/main.go" <<'EOF'
 package main
 
@@ -47,6 +47,7 @@ export DOWNLOADS="$temp/dist/downloads"
   cd "$DOWNLOADS"
   openssl pkeyutl -verify -rawin -pubin -inkey public.pem -in SHA256SUMS -sigfile SHA256SUMS.sig
   shasum -a 256 -c SHA256SUMS
+  awk '$2 == "NOTICES.txt"' SHA256SUMS | shasum -a 256 -c -
   codesign --verify --strict ina-darwin-arm64
   codesign --verify --strict ina-darwin-amd64
 )

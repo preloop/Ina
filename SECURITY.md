@@ -18,6 +18,24 @@ can use the same channel.
 
 `testdata/pentest/vulnapp` is vulnerable on purpose and is out of scope.
 
+## Release signing key
+
+The [source repository](https://github.com/preloop/Ina) and [ina.sh](https://ina.sh)
+are two channels. Use the fingerprint published here to authenticate
+`public.pem` from ina.sh before verifying a release.
+
+```sh
+openssl pkey -pubin -in public.pem -outform DER | shasum -a 256
+```
+
+The SHA-256 fingerprint of the DER-encoded SubjectPublicKeyInfo is
+
+```text
+fb3a005958d1365d1eb316a63e4ce74c27f09078e7d55265361b00d6a428e3b7
+```
+
+If the fingerprint differs, stop.
+
 ## Supported versions
 
 Ina is in beta. Fixes go into the latest version only.
