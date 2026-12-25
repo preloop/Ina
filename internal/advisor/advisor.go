@@ -8,8 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"slices"
-	"strconv"
+	"runtime"
 	"strings"
 	"sync"
 )
@@ -24,15 +23,14 @@ const (
 type Selection struct {
 	Harness string
 	Model   string
-	ollama  *ollamaSession
+	local   *localSession
 	claude  *claudeSession
 }
 
-type ollamaSession struct {
-	mu     sync.Mutex
-	ui     terminal
-	server ollamaServer
-	model  string
+type localSession struct {
+	mu    sync.Mutex
+	ui    terminal
+	model *LocalModel
 }
 
 type discovery struct {
@@ -42,25 +40,39 @@ type discovery struct {
 	hardware    func() hardwareInfo
 	client      *http.Client
 	claude      *claudeCLI
+
+	scan   func(context.Context) serverScan
+	remote func(encrypted bool) *http.Client
+	disk   func() diskInfo
+	lookup func(context.Context) ([]variant, error)
+	// install runs the official Ollama installer. Nil means print only.
+	install func(context.Context) error
 }
 
 // Choose discovers advisor options and asks the user which one to use. It
 // requests separate consent for capabilities checks, model discovery and pulls.
 func Choose(in *bufio.Reader, out io.Writer) (Selection, error) {
-	return ChooseWithRuntime(in, out, false)
+	return choose(terminal{in: in, out: out}, localDiscovery())
 }
 
-// ChooseWithRuntime recognizes API-only runtimes found by the wizard.
+// ChooseWithRuntime recognizes API-only runtimes found by the full-screen
+// wizard, which owns the terminal. An installer cannot run there.
 func ChooseWithRuntime(in *bufio.Reader, out io.Writer, reachable bool) (Selection, error) {
 	d := localDiscovery()
-	d.reachable = reachable
+	d.reachable, d.install = reachable, nil
 	return choose(terminal{in: in, out: out}, d)
 }
 
 func localDiscovery() discovery {
+	client := ollamaClient()
 	return discovery{
 		installed: harnessInstalled, codexModels: cachedCodexModels,
-		hardware: describeHardware, client: ollamaClient(), claude: findClaude(),
+		hardware: describeHardware, client: client, claude: findClaude(),
+		scan: func(ctx context.Context) serverScan {
+			return scanServers(ctx, client, products, func(ctx context.Context) processScan { return localProcesses(ctx, runtime.GOOS) })
+		},
+		remote: remoteClient, disk: modelDisk, install: runInstaller,
+		lookup: func(ctx context.Context) ([]variant, error) { return lookupVariants(ctx, registryClient()) },
 	}
 }
 
@@ -92,7 +104,7 @@ func choose(ui terminal, d discovery) (Selection, error) {
 	} else if d.claude != nil {
 		defaultChoice = "4"
 	}
-	options := "1. Built-in (offline)\n2. Ollama on this computer\n3. Ollama on a private LAN\n"
+	options := "1. Built-in (offline)\n2. Local model on this computer (Ollama, LM Studio, llama.cpp, vLLM and similar)\n3. Model server on another machine\n"
 	choices := "Enter 1, 2, or 3.\n"
 	if d.claude != nil {
 		options += "4. Claude Code (restricted text-only; billed inference)\n"
@@ -121,7 +133,7 @@ func choose(ui terminal, d discovery) (Selection, error) {
 				}
 				sel, err = chooseClaude(ui, *d.claude)
 			default:
-				sel, err = chooseOllama(ui, d.client, choice == "3")
+				sel, err = chooseLocal(ui, d, choice == "3")
 			}
 			if !errors.Is(err, errBack) {
 				return sel, err
@@ -135,116 +147,39 @@ func choose(ui terminal, d discovery) (Selection, error) {
 	}
 }
 
-var errBack = errors.New("return to advisor menu")
+var (
+	errBack = errors.New("return to advisor menu")
+	// The rest of a line that is too long must never answer the next question.
+	errLongLine = errors.New("advisor input line too long")
+)
 
-func chooseOllama(ui terminal, client *http.Client, lan bool) (Selection, error) {
-	address := localOllama
-	if lan {
-		var err error
-		address, err = ui.ask("Private Ollama HTTP endpoint (literal IP and optional port, blank to go back): ")
+func chooseLocal(ui terminal, d discovery, remote bool) (Selection, error) {
+	r := LocalRequest{
+		LAN: remote, Menu: true, Data: "control results", Confirm: ui.confirm, Always: ui.confirm, Ask: ui.ask,
+		Say: func(text string) { _ = ui.say(text) },
+	}
+	if remote {
+		address, err := ui.ask("URL of the remote model server, for example http://192.168.1.20:11434 (blank to go back): ")
 		if err != nil {
 			return Selection{}, err
 		}
 		if address == "" {
 			return Selection{}, errBack
 		}
+		r.Endpoint = address
 	}
-	base, err := ollamaEndpoint(address, lan)
-	if err != nil {
-		return Selection{}, backWithMessage(ui, "Enter an HTTP URL with a private LAN IP address.\n")
-	}
-	server := ollamaServer{base: base, client: client}
-	ok, err := ui.confirm(fmt.Sprintf("Check installed and running models and their capabilities at %s? This sends no control results.", base))
-	if err != nil {
+	model, _, err := d.connect(context.Background(), r)
+	if errors.Is(err, errBack) || errors.Is(err, io.EOF) || errors.Is(err, errLongLine) {
 		return Selection{}, err
 	}
-	if !ok {
-		return Selection{}, backWithMessage(ui, "Ollama discovery declined.\n")
-	}
-	models, err := server.list(context.Background(), "/api/tags")
 	if err != nil {
-		message := "Ollama model discovery failed. Check that the selected Ollama service is running.\n"
-		if !lan {
-			message += "Open the Ollama app or run ollama serve in another terminal, then select local Ollama again.\nOfficial installer: " + ollamaHome + "\n"
-		}
-		return Selection{}, backWithMessage(ui, message)
+		return Selection{}, backWithMessage(ui, "No local model selected: "+err.Error()+".\n")
 	}
-	model, err := chooseModel(ui, server, models, lan)
-	if err != nil {
-		return Selection{}, err
+	harness := "local"
+	if model.info.Server == productOllama {
+		harness = "ollama"
 	}
-	return Selection{Harness: "ollama", Model: model, ollama: &ollamaSession{
-		ui: ui, server: server, model: model,
-	}}, nil
-}
-
-func chooseModel(ui terminal, server ollamaServer, models []string, lan bool) (string, error) {
-	var menu strings.Builder
-	preferred := server.runningCompletion(models)
-	models = menuModels(models, preferred)
-	if preferred != "" {
-		fmt.Fprintf(&menu, "Already running: %s (text generation). Press Enter to use it. Ranking quality untested.\n", preferred)
-	} else if !lan && !slices.Contains(models, defaultModel) {
-		fmt.Fprintf(&menu, "Optional model: %s (~37 GB download). Check free disk and memory before downloading.\n", defaultModel)
-	}
-	if len(models) == 0 {
-		fmt.Fprintln(&menu, "No eligible installed models found.")
-	}
-	def := ""
-	for i, model := range models {
-		if model == preferred || (preferred == "" && model == defaultModel && !lan) {
-			def = strconv.Itoa(i + 1)
-		}
-		fmt.Fprintf(&menu, "%d. %s\n", i+1, model)
-	}
-	canPull := def == "" && !lan
-	if canPull {
-		fmt.Fprintf(&menu, "p. Download %s with local Ollama\n", defaultModel)
-	}
-	fmt.Fprintln(&menu, "0. Back to advisor choice")
-	if def == "" {
-		def = "0"
-	}
-	fmt.Fprintf(&menu, "Choose a model [%s]: ", def)
-	for {
-		choice, err := ui.ask(menu.String())
-		if err != nil {
-			return "", err
-		}
-		if choice == "" {
-			choice = def
-		}
-		if choice == "0" {
-			return "", errBack
-		}
-		if choice == "p" && canPull {
-			return pullDefault(ui, server)
-		}
-		index, err := strconv.Atoi(choice)
-		if err == nil && index >= 1 && index <= len(models) {
-			return models[index-1], nil
-		}
-		if err := ui.say("Enter one of the model menu choices.\n"); err != nil {
-			return "", err
-		}
-	}
-}
-
-func pullDefault(ui terminal, server ollamaServer) (string, error) {
-	ok, err := ui.confirm("Allow local Ollama to contact its model registry and download " + defaultModel + " (~37 GB)?")
-	if err != nil {
-		return "", err
-	}
-	if !ok {
-		return "", backWithMessage(ui, "Ollama download declined.\n")
-	}
-	if err := ui.say("Waiting for the local Ollama download (up to 60 minutes).\n"); err != nil {
-		return "", err
-	}
-	if err := server.pull(context.Background(), defaultModel); err != nil {
-		return "", err
-	}
-	return defaultModel, nil
+	return Selection{Harness: harness, Model: model.info.Name, local: &localSession{ui: ui, model: model}}, nil
 }
 
 func backWithMessage(ui terminal, message string) error {
@@ -270,7 +205,7 @@ func (t terminal) ask(prompt string) (string, error) {
 	}
 	line, err := t.in.ReadSlice('\n')
 	if errors.Is(err, bufio.ErrBufferFull) || len(line) > 1024 {
-		return "", errors.New("advisor input line too long")
+		return "", errLongLine
 	}
 	if err != nil {
 		return "", err

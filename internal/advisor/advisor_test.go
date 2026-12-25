@@ -54,7 +54,7 @@ func TestOllamaTranscript(t *testing.T) {
 	if err != nil || selection.Harness != "ollama" || selection.Model != defaultModel {
 		t.Fatalf("selection = %+v, %v", selection, err)
 	}
-	if !slices.Equal(*calls, []string{"GET /api/tags", "GET /api/ps"}) {
+	if !slices.Equal(*calls, []string{"GET /api/version", "GET /api/tags", "GET /api/ps", "POST /api/show"}) {
 		t.Fatalf("calls before inference consent = %v", *calls)
 	}
 	got, err := selection.Explain(t.Context(), []byte(sample))
@@ -71,10 +71,10 @@ func TestOllamaTranscript(t *testing.T) {
 			t.Fatalf("unapproved content %q reached output", forbidden)
 		}
 	}
-	if !slices.Equal(*calls, []string{"GET /api/tags", "GET /api/ps", "POST /api/show", "POST /api/generate"}) {
+	if !slices.Equal(*calls, []string{"GET /api/version", "GET /api/tags", "GET /api/ps", "POST /api/show", "POST /api/show", "POST /api/generate"}) {
 		t.Fatalf("calls = %v", *calls)
 	}
-	if result, err := selection.Explain(t.Context(), []byte(sample)); err == nil || result != "" || len(*calls) != 4 {
+	if result, err := selection.Explain(t.Context(), []byte(sample)); err == nil || result != "" || len(*calls) != 6 {
 		t.Fatalf("second inference without consent = %q, %v, %v", result, err, *calls)
 	}
 	t.Logf("\n%s\n%s", transcript, got)
@@ -99,6 +99,15 @@ func (i *transcriptInput) Read(p []byte) (int, error) {
 }
 
 func TestConsentAndFailure(t *testing.T) {
+	const (
+		tiny     = `{"models":[{"name":"tiny:latest"}]}`
+		tinyShow = `{"model_info":{"general.architecture":"tiny"}}`
+		version  = "GET /api/version"
+		tags     = "GET /api/tags"
+		ps       = "GET /api/ps"
+		show     = "POST /api/show"
+		pull     = "POST /api/pull"
+	)
 	cases := []struct {
 		name, input string
 		responses   map[string]string
@@ -107,24 +116,22 @@ func TestConsentAndFailure(t *testing.T) {
 		wantError   string
 	}{
 		{"decline LAN discovery", "3\nhttp://192.168.10.20\nn\n1\n", nil, nil, "discovery declined", ""},
-		{"reject public endpoint", "3\nhttp://203.0.113.1\n1\n", nil, nil, "private LAN IP", ""},
-		{"approve LAN listing only", "3\nhttp://192.168.10.20\ny\n1\nn\n", map[string]string{"/api/tags": `{"models":[{"name":"tiny:latest"}]}`},
-			[]string{"GET /api/tags", "GET /api/ps"}, "192.168.10.20:11434", "inference declined"},
-		{"decline local pull", "2\ny\np\nn\n1\n", map[string]string{"/api/tags": `{"models":[]}`},
-			[]string{"GET /api/tags"}, "download declined", ""},
-		{"approve local pull only", "2\ny\np\ny\nn\n", map[string]string{"/api/tags": `{"models":[]}`, "/api/pull": `{"status":"success"}`},
-			[]string{"GET /api/tags", "POST /api/pull"}, "~37 GB", "inference declined"},
-		{"stop on malformed pull", "2\ny\np\ny\n", map[string]string{"/api/tags": `{"models":[]}`, "/api/pull": `{"status":"error"}`},
-			[]string{"GET /api/tags", "POST /api/pull"}, "~37 GB", "did not confirm the model download"},
-		{"guide starting Ollama", "2\ny\n1\n", map[string]string{"/api/tags": `{}`},
-			[]string{"GET /api/tags"}, "ollama serve", ""},
-		{"block remote alias", "2\ny\n1\ny\n", map[string]string{"/api/tags": `{"models":[{"name":"tiny:latest"}]}`,
+		{"reject plain HTTP to a public address", "3\nhttp://203.0.113.1\n1\n", nil, nil, "only to an address on a private network", ""},
+		{"approve LAN listing only", "3\nhttp://192.168.10.20\ny\n1\nn\n", map[string]string{"/api/tags": tiny, "/api/show": tinyShow},
+			[]string{version, tags, ps, show}, "192.168.10.20:11434", "inference declined"},
+		{"decline local pull", "2\ny\np\nn\nn\n1\n", map[string]string{"/api/tags": `{"models":[]}`},
+			[]string{version, tags}, "download declined", ""},
+		{"approve local pull only", "2\ny\np\nn\ny\nn\n", map[string]string{"/api/tags": `{"models":[]}`, "/api/show": tinyShow,
+			"/api/pull": "{\"status\":\"pulling\",\"total\":100,\"completed\":50}\n{\"status\":\"success\"}\n"},
+			[]string{version, tags, pull, show}, "37.0 GB", "inference declined"},
+		{"stop on malformed pull", "2\ny\np\nn\ny\n1\n", map[string]string{"/api/tags": `{"models":[]}`, "/api/pull": `{"error":"private text"}`},
+			[]string{version, tags, pull}, "did not confirm the model download", ""},
+		{"block remote alias", "2\ny\n1\n1\n", map[string]string{"/api/tags": tiny,
 			"/api/show": `{"remote_model":"example","model_info":{"general.architecture":"example"}}`},
-			[]string{"GET /api/tags", "GET /api/ps", "POST /api/show"}, "for inference", "did not confirm an installed local model"},
-		{"reject invalid ranking", "2\ny\n1\ny\n", map[string]string{"/api/tags": `{"models":[{"name":"tiny:latest"}]}`,
-			"/api/show":     `{"model_info":{"general.architecture":"tiny"}}`,
+			[]string{version, tags, ps, show}, "did not confirm an installed local model", ""},
+		{"reject invalid ranking", "2\ny\n1\ny\n", map[string]string{"/api/tags": tiny, "/api/show": tinyShow,
 			"/api/generate": `{"done":true,"model":"tiny:latest","response":"{\"priority\":[\"invented\"]}"}`},
-			[]string{"GET /api/tags", "GET /api/ps", "POST /api/show", "POST /api/generate"}, "for inference", "invalid control priorities"},
+			[]string{version, tags, ps, show, show, "POST /api/generate"}, "for inference", "invalid control priorities"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -182,15 +189,22 @@ func TestEndpointAndTransportPolicy(t *testing.T) {
 		{"http://[fd00::10]:8080", true, "http://[fd00::10]:8080"},
 		{"http://172.31.0.12", true, "http://172.31.0.12:11434"},
 		{"http://[::ffff:10.1.2.3]", true, "http://10.1.2.3:11434"},
-		{"http://10.0.0.1", false, ""}, {"http://127.0.0.1", true, ""},
+		{"http://127.0.0.1:21434", true, "http://127.0.0.1:21434"}, // a tunnel
+		{"https://10.0.0.1", true, "https://10.0.0.1:443"},
+		{"https://models.example.test/v1/", true, "https://models.example.test:443"},
+		{"https://203.0.113.9", true, "https://203.0.113.9:443"},
+		{"http://ollama.example.test", true, "http://ollama.example.test:11434"}, // checked when dialed
+		{"http://100.64.1.2", true, "http://100.64.1.2:11434"},
+		{"https://169.254.169.254", true, ""}, {"https://127.0.0.1", false, ""},
+		{"http://bad_host", true, ""}, {"http://0.0.0.0", true, ""}, {"ftp://10.0.0.1", true, ""},
+		{"http://10.0.0.1", false, ""},
 		{"http://172.32.0.1", true, ""}, {"http://169.254.169.254", true, ""},
-		{"http://[fe80::1%25en0]", true, ""}, {"https://10.0.0.1", true, ""},
-		{"http://localhost", false, ""}, {"http://ollama.example.invalid", true, ""},
+		{"http://[fe80::1%25en0]", true, ""}, {"http://localhost", false, ""},
 		{"http://sample@10.0.0.1", true, ""}, {"http://10.0.0.1/path", true, ""},
 		{"http://10.0.0.1?query", true, ""}, {"http://10.0.0.1#", true, ""},
 		{"http://10.0.0.1:65536", true, ""},
 	} {
-		got, err := ollamaEndpoint(tc.url, tc.lan)
+		got, err := parseEndpoint(tc.url, tc.lan)
 		if got != tc.want || (err != nil) != (tc.want == "") {
 			t.Errorf("endpoint %q = %q, %v; want %q", tc.url, got, err, tc.want)
 		}
@@ -255,7 +269,7 @@ func mockDiscovery(t *testing.T, responses map[string]string) (discovery, *[]str
 	client := &http.Client{Transport: fakeTransport(func(req *http.Request) (*http.Response, error) {
 		calls = append(calls, req.Method+" "+req.URL.Path)
 		deadline, hasDeadline := req.Context().Deadline()
-		if !hasDeadline || time.Until(deadline) > time.Hour {
+		if !hasDeadline || time.Until(deadline) > pullLimit {
 			t.Fatal("request lacks a bounded deadline")
 		}
 		if req.Header.Get("Authorization") != "" || req.Header.Get("Cookie") != "" {
@@ -278,6 +292,9 @@ func mockDiscovery(t *testing.T, responses map[string]string) (discovery, *[]str
 			}
 		}
 		body, ok := responses[req.URL.Path]
+		if !ok && req.URL.Path == "/api/version" {
+			body, ok = `{"version":"0.0.1"}`, true
+		}
 		if !ok && req.URL.Path == "/api/ps" {
 			body, ok = `{"models":[]}`, true
 		}
@@ -293,6 +310,17 @@ func mockDiscovery(t *testing.T, responses map[string]string) (discovery, *[]str
 			return hardwareInfo{os: "darwin", arch: "arm64", gpu: "Apple silicon", unified: 64 << 30, available: 52 << 30, known: true}
 		},
 		client: client,
+		scan: func(ctx context.Context) serverScan {
+			var s serverScan
+			if c, err := connectTo(ctx, client, localOllama, productOllama); err == nil {
+				c.how = "standard port"
+				s.servers = []connection{c}
+			}
+			return s
+		},
+		remote: func(bool) *http.Client { return client },
+		disk:   func() diskInfo { return diskInfo{path: "/models", free: 200e9, known: true} },
+		lookup: func(context.Context) ([]variant, error) { return nil, errors.New("offline") },
 	}, &calls
 }
 

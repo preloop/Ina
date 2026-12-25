@@ -95,6 +95,10 @@ type hardwareInfo struct {
 	vram      uint64
 	available uint64
 	known     bool
+
+	// System memory outside the GPU. On Apple silicon it is the same memory.
+	memory     uint64
+	memoryFree uint64
 }
 
 func (h hardwareInfo) total() uint64 {
@@ -135,10 +139,11 @@ func describeHardware() hardwareInfo {
 	h := hardwareInfo{os: runtime.GOOS, arch: runtime.GOARCH}
 	switch runtime.GOOS {
 	case "darwin":
+		h.memory, _ = byteCount(systemOutput("/usr/sbin/sysctl", "-n", "hw.memsize"))
+		h.memoryFree, _ = macAvailable(systemOutput("/usr/bin/vm_stat"), h.memory)
 		if strings.TrimSpace(string(systemOutput("/usr/sbin/sysctl", "-n", "hw.optional.arm64"))) == "1" {
-			memory := systemOutput("/usr/sbin/sysctl", "-n", "hw.memsize")
-			h.unified, _ = byteCount(memory)
-			h.available, h.known = macAvailable(systemOutput("/usr/bin/vm_stat"), h.unified)
+			h.unified, h.available = h.memory, h.memoryFree
+			h.known = h.available > 0
 			h.gpu = "Apple silicon"
 		}
 		display := systemOutput("/usr/sbin/system_profiler", "SPDisplaysDataType", "-json")
@@ -147,9 +152,29 @@ func describeHardware() hardwareInfo {
 			h.gpu, h.vram = gpu, vram
 		}
 	case "linux":
+		data, _ := readBounded("/proc/meminfo", 64<<10)
+		h.memory, h.memoryFree = linuxMemory(data)
 		h.linuxGraphics("/sys/class/drm", systemOutput("/usr/bin/nvidia-smi", "--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"))
 	}
 	return h
+}
+
+func linuxMemory(data []byte) (total, available uint64) {
+	for line := range strings.SplitSeq(string(data), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 3 || fields[2] != "kB" {
+			continue
+		}
+		n, err := strconv.ParseUint(fields[1], 10, 50)
+		switch {
+		case err != nil:
+		case fields[0] == "MemTotal:":
+			total = n << 10
+		case fields[0] == "MemAvailable:":
+			available = n << 10
+		}
+	}
+	return total, min(available, total)
 }
 
 func macGraphics(data []byte) (string, uint64) {
@@ -289,25 +314,35 @@ func (h *hardwareInfo) linuxGraphics(root string, nvidia []byte) {
 
 // Run only fixed, system-owned hardware probes without the caller's directory or environment.
 func systemOutput(path string, args ...string) []byte {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	return boundedOutput(context.Background(), time.Second, 256<<10, path, args...)
+}
+
+func boundedOutput(ctx context.Context, timeout time.Duration, limit int, path string, args ...string) []byte {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.Dir = "/"
 	cmd.Env = []string{"LANG=C", "LC_ALL=C"}
 	cmd.WaitDelay = 100 * time.Millisecond
-	var output boundedBuffer
+	output := boundedBuffer{limit: limit}
 	cmd.Stdout = &output
-	if cmd.Run() != nil {
+	err := cmd.Run()
+	// lsof also exits with 1 when it could not read every process.
+	var exit *exec.ExitError
+	if err != nil && !(errors.As(err, &exit) && exit.ExitCode() == 1 && path == "/usr/sbin/lsof") {
 		return nil
 	}
 	return output.buffer.Bytes()
 }
 
-type boundedBuffer struct{ buffer bytes.Buffer }
+type boundedBuffer struct {
+	buffer bytes.Buffer
+	limit  int
+}
 
 func (b *boundedBuffer) Write(p []byte) (int, error) {
-	if b.buffer.Len()+len(p) > 256<<10 {
-		return 0, errors.New("hardware probe output too large")
+	if b.buffer.Len()+len(p) > b.limit {
+		return 0, errors.New("system probe output too large")
 	}
 	return b.buffer.Write(p)
 }

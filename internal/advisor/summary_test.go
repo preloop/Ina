@@ -2,41 +2,38 @@ package advisor
 
 import (
 	"bufio"
-	"io"
-	"net/http"
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestDiscoverSummary(t *testing.T) {
-	t.Setenv("OLLAMA_HOST", "http://192.168.1.1")
 	d, _ := mockDiscovery(t, nil)
 	d.installed = func(name string) bool { return name == "codex" || name == "gemini" }
-	calls := 0
-	d.client.Transport = fakeTransport(func(r *http.Request) (*http.Response, error) {
-		calls++
-		deadline, ok := r.Context().Deadline()
-		if !ok || time.Until(deadline) > 500*time.Millisecond || r.URL.String() != "http://127.0.0.1:11434/api/tags" || r.Method != "GET" || r.Body != nil {
-			t.Fatal("unexpected inventory request")
+	d.scan = func(context.Context) serverScan {
+		return serverScan{
+			ports: []string{"11434 (Ollama)"}, processes: processScan{total: 90, servers: make([]serverProcess, 1)},
+			servers: []connection{{server: ollamaServer{base: localOllama}, product: productOllama, how: "standard port", models: []string{"tiny:latest"}, running: "tiny:latest"}},
+			notes:   []string{"vLLM (process 7) runs without a listening address."},
 		}
-		body := `{"models":[{"name":"tiny:latest"},{"name":"tiny:latest"},{"name":"unsafe\nlabel"},{"name":"alias","remote_model":"other"},{"name":"example:cloud"},{"name":"qwen4-cyber:latest"}]}`
-		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
-	})
+	}
 	got, online := discoverSummary(d)
 	want := `Agent CLIs: codex, gemini
 Codex cache (unverified): cached-example
 Hardware: darwin/arm64, GPU Apple silicon, unified RAM ~52.0 GiB available / 64.0 GiB total
-Ollama http://127.0.0.1:11434: tiny:latest
-Runtime: local Ollama reachable
+Checked: 127.0.0.1 ports 11434 (Ollama)
+Checked: 90 running processes, 1 of a known model server, and the addresses they listen on
+Found: Ollama at http://127.0.0.1:11434 (standard port), eligible models (1): tiny:latest. Loaded: tiny:latest
+Note: vLLM (process 7) runs without a listening address.
+Runtime: local model servers reachable: 1
 Model: qwen4:35b-a3b not installed (no automatic download)
-Resources: 52.0 GiB available now. Model fit untested.
+Resources: estimate for qwen4:35b-a3b (Q4_K_M, 37.0 GB): fits on the GPU. With the memory free now: fits on the GPU
 Execution: not confirmed, discovery never runs a model
 Fallback: the built-in advisor works offline`
-	if !online || got != want || calls != 1 {
-		t.Fatalf("inventory (%d calls): %q", calls, got)
+	if !online || got != want {
+		t.Fatalf("inventory: %s", got)
 	}
 }
 
@@ -45,8 +42,8 @@ func TestInventoryUnavailable(t *testing.T) {
 	d.installed = func(string) bool { return false }
 	d.hardware = func() hardwareInfo { return hardwareInfo{} }
 	got, online := discoverSummary(d)
-	if online || !strings.Contains(got, "Resources: available memory unknown") || !strings.HasPrefix(got, "Agent CLIs: none detected\n") || !strings.Contains(got, "model list unavailable\nRuntime: local Ollama unreachable") {
-		t.Fatal("unexpected fallback")
+	if online || !strings.Contains(got, "unknown: system memory could not be read") || !strings.HasPrefix(got, "Agent CLIs: none detected\n") || !strings.Contains(got, "Found: no model server on this machine\nRuntime: no local model server reachable") {
+		t.Fatal("unexpected fallback", got)
 	}
 }
 
@@ -94,9 +91,9 @@ func TestLocalDownloadIndependentOfMemory(t *testing.T) {
 		d, calls := mockDiscovery(t, map[string]string{"/api/tags": `{"models":[]}`})
 		d.hardware = func() hardwareInfo { return h }
 		var out strings.Builder
-		input := bufio.NewReader(strings.NewReader("2\ny\np\nn\n1\n"))
+		input := bufio.NewReader(strings.NewReader("2\ny\np\nn\nn\n1\n"))
 		sel, err := choose(terminal{input, &out}, d)
-		if err != nil || sel.Harness != "builtin" || len(*calls) != 1 || !strings.Contains(out.String(), "p. Download") || !strings.Contains(out.String(), "download declined") {
+		if err != nil || sel.Harness != "builtin" || len(*calls) != 2 || !strings.Contains(out.String(), "p. Check capacity") || !strings.Contains(out.String(), "download declined") {
 			t.Fatalf("%v %v %s", err, *calls, out.String())
 		}
 	}

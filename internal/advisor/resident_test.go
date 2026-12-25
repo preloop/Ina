@@ -29,6 +29,8 @@ func TestPreferRunningCompletion(t *testing.T) {
 		calls = append(calls, r.URL.Path+data.Model)
 		var body string
 		switch r.URL.Path {
+		case "/api/version":
+			body = `{"version":"0.0.1"}`
 		case "/api/tags":
 			body = `{"models":[{"name":"a"},{"name":"b"},{"name":"c"},{"name":"qwen4:35b-a3b"}]}`
 		case "/api/ps":
@@ -56,7 +58,7 @@ func TestPreferRunningCompletion(t *testing.T) {
 	})
 	var out strings.Builder
 	sel, err := choose(terminal{bufio.NewReader(strings.NewReader("\ny\n\ny\n")), &out}, d)
-	if err != nil || sel.Model != "c" || !strings.Contains(out.String(), "Already running: c") || strings.Contains(out.String(), "p. Download") || !slices.Equal(calls, []string{"/api/tags", "/api/ps", "/api/showa", "/api/showb", "/api/showc"}) {
+	if err != nil || sel.Model != "c" || !strings.Contains(out.String(), "Already running: c") || strings.Contains(out.String(), "p. Download") || !slices.Equal(calls, []string{"/api/version", "/api/tags", "/api/ps", "/api/showa", "/api/showb", "/api/showc", "/api/showc"}) {
 		t.Fatal(err, calls, out.String())
 	}
 	if _, err := sel.Explain(t.Context(), []byte(sample)); err != nil || calls[len(calls)-1] != "/api/generatec" {

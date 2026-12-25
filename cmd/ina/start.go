@@ -99,11 +99,9 @@ func (w *wizard) run(base string) int {
 		w.screen.begin(1, "Looking for Git projects...")
 		summary, online := advisor.DiscoverSummary()
 		fmt.Fprintln(w.out, summary)
-		if online {
-			w.choose = func(in *bufio.Reader, out io.Writer) (guide, error) {
-				s, err := advisor.ChooseWithRuntime(in, out, true)
-				return guide{s.Harness, s.Model, s.Explain}, err
-			}
+		w.choose = func(in *bufio.Reader, out io.Writer) (guide, error) {
+			s, err := advisor.ChooseWithRuntime(in, out, online)
+			return guide{s.Harness, s.Model, s.Explain}, err
 		}
 	} else {
 		fmt.Fprintln(w.out, "ina · Local review — nothing is shared by default.")

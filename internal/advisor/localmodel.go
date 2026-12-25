@@ -3,7 +3,6 @@ package advisor
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -14,17 +13,29 @@ import (
 // model for the request. Callers should fall back to deterministic results.
 var ErrNoLocalModel = errors.New("no eligible local model")
 
-// LocalRequest selects one Ollama model under the advisor endpoint rules: a
-// literal loopback address by default, a literal private LAN address only
-// with LAN set. Confirm is asked before discovery. A model is never pulled.
+// LocalRequest selects one model. Without an endpoint Ina looks for servers
+// on this machine. An endpoint is a literal loopback address, or with LAN set
+// a server on another machine, or behind a tunnel to one.
 type LocalRequest struct {
 	Endpoint string
 	LAN      bool
 	Model    string
-	Confirm  func(question string) (bool, error)
+	// Data names what inference will send, for the consent questions.
+	Data string
+	// Menu asks even when a model is already loaded, if Ask is set.
+	Menu bool
+	// Confirm asks before anything is contacted on this machine.
+	Confirm func(question string) (bool, error)
+	// Always asks before a remote server, a lookup, a download or an
+	// installation. It must reach a person. Nil means no.
+	Always func(question string) (bool, error)
+	// Ask reads one line. Nil means nobody can answer.
+	Ask func(prompt string) (string, error)
+	Say func(text string)
 }
 
-// LocalModelInfo describes the selected model from Ollama metadata. Zero
+// LocalModelInfo describes the selected model from the metadata of its server.
+// LAN means that the server is not known to be on this machine. Zero
 // values mean the service did not report the field.
 type LocalModelInfo struct {
 	Name          string `json:"name"`
@@ -35,11 +46,23 @@ type LocalModelInfo struct {
 	Quantization  string `json:"quantization,omitempty"`
 	ContextLength int    `json:"context_length,omitempty"`
 	WasRunning    bool   `json:"was_running"`
+	Server        string `json:"server,omitempty"`
+
+	id       string
+	thinking bool
+}
+
+// Transport says how content reaches the server, for consent and reports.
+func (i LocalModelInfo) Transport() string {
+	if strings.HasPrefix(i.Endpoint, "https:") {
+		return "HTTPS"
+	}
+	return "plain HTTP"
 }
 
 // LocalModel sends bounded prompts to one verified local model.
 type LocalModel struct {
-	server ollamaServer
+	server modelServer
 	info   LocalModelInfo
 }
 
@@ -61,57 +84,20 @@ type GenerationResult struct {
 	Truncated    bool
 }
 
-// OpenLocalModel validates the endpoint, asks for discovery consent, lists
-// eligible installed models and selects the requested one, or the eligible
-// model that is already running. The second result lists eligible installed
-// models so that callers can explain an ErrNoLocalModel.
+// OpenLocalModel finds and selects a model as described in LocalRequest: the
+// requested one, or the eligible model that is already loaded, or one the
+// user picks. The second result lists eligible installed models so that
+// callers can explain an ErrNoLocalModel.
 func OpenLocalModel(ctx context.Context, r LocalRequest) (*LocalModel, []string, error) {
-	return openLocalModel(ctx, r, ollamaClient())
+	return openLocalModel(ctx, r, localDiscovery())
 }
 
-func openLocalModel(ctx context.Context, r LocalRequest, client *http.Client) (*LocalModel, []string, error) {
-	address := r.Endpoint
-	if address == "" {
-		address = localOllama
+func openLocalModel(ctx context.Context, r LocalRequest, d discovery) (*LocalModel, []string, error) {
+	model, installed, err := d.connect(ctx, r)
+	if errors.Is(err, errBack) {
+		err = errors.New("no model was chosen")
 	}
-	base, err := ollamaEndpoint(address, r.LAN)
-	if err != nil {
-		if r.LAN {
-			return nil, nil, errors.New("the model endpoint must be an HTTP URL with a literal private LAN IP address")
-		}
-		return nil, nil, errors.New("the model endpoint must be an HTTP URL with a literal loopback IP address")
-	}
-	if r.Confirm == nil {
-		return nil, nil, errors.New("Ollama discovery needs consent")
-	}
-	ok, err := r.Confirm(fmt.Sprintf("Check installed and running models and their capabilities at %s? This sends no source code.", base))
-	if err != nil {
-		return nil, nil, err
-	}
-	if !ok {
-		return nil, nil, errors.New("Ollama discovery declined")
-	}
-	server := ollamaServer{base: base, client: client}
-	installed, err := server.list(ctx, "/api/tags")
-	if err != nil {
-		return nil, nil, err
-	}
-	model, running := r.Model, false
-	if model == "" {
-		model = server.runningCompletion(installed)
-		running = model != ""
-	} else if !safeModel(model) {
-		return nil, installed, errors.New("invalid model name")
-	}
-	if model == "" || !slices.Contains(installed, model) {
-		return nil, installed, ErrNoLocalModel
-	}
-	info, err := server.describe(ctx, model)
-	if err != nil {
-		return nil, installed, err
-	}
-	info.Name, info.Endpoint, info.LAN, info.WasRunning = model, base, r.LAN, running
-	return &LocalModel{server: server, info: info}, installed, nil
+	return model, installed, err
 }
 
 // Info returns metadata for reports.
@@ -122,8 +108,25 @@ func (m *LocalModel) Generate(ctx context.Context, g Generation) (GenerationResu
 	if g.Prompt == "" || g.ContextTokens <= 0 || g.MaxTokens <= 0 || g.MaxTokens >= g.ContextTokens || g.Timeout <= 0 {
 		return GenerationResult{}, errors.New("invalid generation request")
 	}
+	return m.server.generate(ctx, m.info, g)
+}
+
+// Placement says where a loaded model really is, as Ollama reports it. It is
+// empty when the server does not say.
+func (m *LocalModel) Placement(ctx context.Context) string {
+	server, ok := m.server.(ollamaServer)
+	if !ok {
+		return ""
+	}
+	if loaded, ok := server.loaded(ctx)[m.info.Name]; ok {
+		return loaded.placement()
+	}
+	return ""
+}
+
+func (s ollamaServer) generate(ctx context.Context, info LocalModelInfo, g Generation) (GenerationResult, error) {
 	body := map[string]any{
-		"model": m.info.Name, "stream": false, "prompt": g.Prompt,
+		"model": info.Name, "stream": false, "prompt": g.Prompt,
 		"options": map[string]any{"num_ctx": g.ContextTokens, "num_predict": g.MaxTokens, "temperature": 0, "seed": 1},
 	}
 	if g.System != "" {
@@ -131,6 +134,10 @@ func (m *LocalModel) Generate(ctx context.Context, g Generation) (GenerationResu
 	}
 	if g.Schema != nil {
 		body["format"] = g.Schema
+	}
+	if info.thinking {
+		// A hidden reasoning trace would use up the bounded answer.
+		body["think"] = false
 	}
 	var response struct {
 		Response   string `json:"response"`
@@ -140,10 +147,10 @@ func (m *LocalModel) Generate(ctx context.Context, g Generation) (GenerationResu
 		PromptEval int    `json:"prompt_eval_count"`
 		Eval       int    `json:"eval_count"`
 	}
-	if err := m.server.request(ctx, g.Timeout, http.MethodPost, "/api/generate", body, &response); err != nil {
+	if err := s.request(ctx, g.Timeout, http.MethodPost, "/api/generate", body, &response); err != nil {
 		return GenerationResult{}, err
 	}
-	if !response.Done || response.Model != m.info.Name {
+	if !response.Done || response.Model != info.Name {
 		return GenerationResult{}, errors.New("Ollama did not confirm completion with the selected model")
 	}
 	return GenerationResult{
@@ -177,6 +184,7 @@ func (s ollamaServer) describe(ctx context.Context, model string) (LocalModelInf
 		return LocalModelInfo{}, errors.New("model does not support text generation")
 	}
 	info := LocalModelInfo{
+		Name: model, id: model, thinking: slices.Contains(response.Capabilities, "thinking"),
 		Family: metadataLabel(response.Details.Family), ParameterSize: metadataLabel(response.Details.ParameterSize),
 		Quantization: metadataLabel(response.Details.Quantization),
 	}

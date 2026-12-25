@@ -24,6 +24,8 @@ func fakeOllama(t *testing.T, running string, generate func(body map[string]any)
 			_ = json.Unmarshal(data, &body)
 		}
 		switch r.URL.Path {
+		case "/api/version":
+			io.WriteString(w, `{"version":"0.0.1"}`)
 		case "/api/tags":
 			io.WriteString(w, `{"models":[{"name":"mid:14b"},{"name":"small:7b"},{"name":"hosted:cloud"},{"name":"proxy:latest","remote_host":"https://example.invalid"},{"name":"embed:latest"}]}`)
 		case "/api/ps":
@@ -120,29 +122,35 @@ func TestOpenLocalModelEndpointRules(t *testing.T) {
 	asked := 0
 	confirm := func(string) (bool, error) { asked++; return true, nil }
 	for _, r := range []LocalRequest{
-		{Endpoint: "http://192.168.1.20:11434"},            // LAN without the LAN choice
-		{Endpoint: "http://localhost:11434"},               // names are not accepted
-		{Endpoint: "https://127.0.0.1:11434"},              // only plain local HTTP
-		{Endpoint: "http://127.0.0.1:11434/v1"},            // no paths
-		{Endpoint: "http://user@127.0.0.1:11434"},          // no credentials
-		{Endpoint: "http://8.8.8.8:11434", LAN: true},      // public address
-		{Endpoint: "http://127.0.0.1:11434", LAN: true},    // loopback is not LAN
-		{Endpoint: "http://example.test:11434", LAN: true}, // names are not accepted
+		{Endpoint: "http://192.168.1.20:11434"},         // LAN without the LAN choice
+		{Endpoint: "http://localhost:11434"},            // names are not accepted
+		{Endpoint: "https://127.0.0.1:11434"},           // only plain local HTTP
+		{Endpoint: "http://127.0.0.1:11434/v1"},         // no paths
+		{Endpoint: "http://user@127.0.0.1:11434"},       // no credentials
+		{Endpoint: "http://8.8.8.8:11434", LAN: true},   // public address
+		{Endpoint: "http://169.254.169.254", LAN: true}, // link-local
 	} {
-		r.Confirm = confirm
+		r.Confirm, r.Always = confirm, confirm
 		if _, _, err := OpenLocalModel(t.Context(), r); err == nil || asked != 0 {
 			t.Fatalf("%+v accepted or asked before validation: %v", r.Endpoint, err)
 		}
 	}
 	// A private LAN address passes validation and asks before any request.
 	var question string
-	_, _, err := openLocalModel(t.Context(), LocalRequest{Endpoint: "http://10.1.2.3", LAN: true, Confirm: func(q string) (bool, error) {
-		question = q
-		return false, nil
-	}}, &http.Client{Transport: fakeTransport(func(*http.Request) (*http.Response, error) {
-		t.Fatal("request sent after consent was declined")
-		return nil, nil
-	})})
+	var said strings.Builder
+	d := discovery{remote: func(bool) *http.Client {
+		return &http.Client{Transport: fakeTransport(func(*http.Request) (*http.Response, error) {
+			t.Fatal("request sent after consent was declined")
+			return nil, nil
+		})}
+	}}
+	_, _, err := openLocalModel(t.Context(), LocalRequest{Endpoint: "http://10.1.2.3", LAN: true, Confirm: func(string) (bool, error) {
+		t.Fatal("a remote server used the question that --yes answers")
+		return true, nil
+	}, Always: func(q string) (bool, error) { question = q; return false, nil }, Say: func(text string) { said.WriteString(text) }}, d)
+	if !strings.Contains(said.String(), "receives source excerpts over plain HTTP. Use only a server you trust") {
+		t.Fatalf("notice = %q", said.String())
+	}
 	if err == nil || !strings.Contains(question, "http://10.1.2.3:11434") {
 		t.Fatalf("LAN consent question = %q, %v", question, err)
 	}
@@ -151,6 +159,8 @@ func TestOpenLocalModelEndpointRules(t *testing.T) {
 func TestGenerateRejectsUnconfirmedAnswers(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case "/api/version":
+			io.WriteString(w, `{"version":"0.0.1"}`)
 		case "/api/tags":
 			io.WriteString(w, `{"models":[{"name":"small:7b"}]}`)
 		case "/api/show":

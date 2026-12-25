@@ -83,18 +83,20 @@ The second command exits with 6 because the fixture lacks required evidence.
 ## What stays local
 
 Reports are written to private directories on your machine. The CLI sends no
-telemetry. The full-screen `ina start` wizard reads the model list from
-Ollama on this machine without asking. Every other network use needs an
+telemetry. The full-screen `ina start` wizard looks for model servers on this
+machine without asking: it reads the process list and asks loopback ports for a
+model list. Every other network use needs an
 option or an answer from you:
 
 - `ina start` can publish one review to ina.sh. It shows the exact upload
   first and the default answer is no.
-- `ina start` can rank fixes with Ollama, on this machine or a private network
-  address, or with Claude Code. It sends control identifiers and states.
-  Claude Code uses your account and can cost money. With your approval Ollama
-  downloads a model.
-- `ina pentest --agent ollama` sends source excerpts to a model on this
-  machine, or to a private network address after a typed confirmation.
+- `ina start` can rank fixes with a local model server, a remote one that you
+  name, or with Claude Code. It sends control identifiers and states.
+  Claude Code uses your account and can cost money.
+- `ina pentest --agent local` sends source excerpts to a model on this
+  machine, or to a remote server that you name, after a typed confirmation.
+- Both can look up model sizes at ollama.com, have Ollama download a model, or
+  run the official Ollama installer. Each asks first and defaults to no.
 - `ina pentest --dynamic` sends GET requests to a loopback address.
 - `ina scan --refresh URL` downloads a signed control pack.
 - `ina agents --scorecard REPOSITORY --network` runs an optional scanner that

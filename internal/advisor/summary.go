@@ -2,10 +2,8 @@ package advisor
 
 import (
 	"context"
-	"fmt"
 	"slices"
 	"strings"
-	"time"
 )
 
 const localOllama = "http://127.0.0.1:11434"
@@ -33,17 +31,8 @@ func discoverSummary(d discovery) (string, bool) {
 	}
 	h := d.hardware()
 	lines = append(lines, "Hardware: "+h.String())
-	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
-	defer cancel()
-	models, err := (ollamaServer{base: localOllama, client: d.client}).models(ctx)
-	status := strings.Join(models, ", ")
-	switch {
-	case err != nil:
-		status = "model list unavailable"
-	case len(models) == 0:
-		status = "no eligible installed models"
-	}
-	lines = append(lines, fmt.Sprintf("Ollama %s: %s", localOllama, status))
-	lines = append(lines, compatibility(h, err == nil, models)...)
-	return strings.Join(lines, "\n"), err == nil
+	scan := d.scan(context.Background())
+	lines = append(lines, strings.TrimSuffix(scan.report(), "\n"))
+	lines = append(lines, compatibility(h, scan.servers)...)
+	return strings.Join(lines, "\n"), len(scan.servers) > 0
 }

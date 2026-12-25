@@ -68,9 +68,9 @@ func parseAssessment(raw []byte, repo, sha string) (*assessment, error) {
 		return nil, errors.New("assessment time must be RFC3339 in UTC")
 	}
 	switch record.Harness {
-	case "builtin", "ollama", "codex", "claude":
+	case "builtin", "ollama", "local", "codex", "claude":
 	default:
-		return nil, errors.New("assessment harness must be builtin, ollama, codex, or claude")
+		return nil, errors.New("assessment harness must be builtin, ollama, local, codex, or claude")
 	}
 	if !modelIdentifier.MatchString(record.Model) || len(record.Model) > 64 || privateText.MatchString(record.Model) {
 		return nil, errors.New("assessment model must be a short public identifier")

@@ -43,7 +43,7 @@ func valid(r Record) bool {
 		return false
 	}
 	switch r.Harness {
-	case "builtin", "ollama", "codex", "claude":
+	case "builtin", "ollama", "local", "codex", "claude":
 	default:
 		return false
 	}
