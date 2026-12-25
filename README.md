@@ -5,9 +5,10 @@ security controls and writes private reports on your machine. It records what
 it found, what failed and what it could not determine. It is written in Go
 with the standard library only.
 
-This repository holds the CLI, its control packs and its test fixtures. The
-hosted service at [ina.sh](https://ina.sh) is a separate program and is not
-part of this repository. Ina and Preloop share ownership.
+The CLI is open source under the [Apache License 2.0](LICENSE). This
+repository holds the CLI, its control packs and its test fixtures. The hosted
+service at [ina.sh](https://ina.sh) is a separate program. It is not open
+source and not part of this repository. Ina and Preloop share ownership.
 
 The current version is a beta. Commands and report formats can change.
 
@@ -20,6 +21,17 @@ Read [the installer](https://ina.sh/install.sh) before you run it.
 curl -fsSL https://ina.sh/install.sh | sh -s -- --install-only
 ~/.local/bin/ina --version
 ```
+
+Or build the CLI from source with Go 1.26 or newer. There are no third-party
+modules.
+
+```sh
+go install ina.sh/ina/cmd/ina@latest
+```
+
+That is a local build without a release signature, and the installer does not
+upgrade it. The rest of this section is about the installer and the release
+binaries.
 
 The installer checks the binary against a SHA-256 digest embedded in the
 script. That trusts the script as delivered over HTTPS. After a successful

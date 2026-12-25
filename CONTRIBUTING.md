@@ -1,5 +1,9 @@
 # Contributing
 
+Development of the Ina client happens in this
+[public repository](https://github.com/preloop/Ina) through pull requests. The
+hosted service at ina.sh is developed privately and is not part of it.
+
 Open an issue before a large change so that its scope can be agreed first.
 Report vulnerabilities as described in [SECURITY.md](SECURITY.md), not in an
 issue.

@@ -43,9 +43,9 @@ downloads. Installation sends no event and never pipes a script to a shell.
 ## GitHub Actions
 
 Use the root action from [preloop/Ina](https://github.com/preloop/Ina).
-After source release, replace `REVIEWED_COMMIT_SHA` with its approved
-40-character commit ID. Save as `.github/workflows/ci.yml`. Checkout is
-pinned to v4.2.2. The action and the CLI have separate pins.
+Save as `.github/workflows/ci.yml`. The example pins the action to a
+reviewed public commit and checkout to v4.2.2. The action and the CLI have
+separate pins.
 
 ```yaml
 name: Ina
@@ -59,11 +59,22 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - uses: preloop/Ina@REVIEWED_COMMIT_SHA
+      - uses: preloop/Ina@bf63db9cb455c80857a3f38089a7bd30f5a3128c
         with:
           key-sha256: ${{ vars.INA_KEY_SHA256 }}
           binary-sha256: ${{ vars.INA_BINARY_SHA256 }}
 ```
+
+To move to a newer commit, choose one from the
+[history of `main`](https://github.com/preloop/Ina/commits/main) and read what
+changed since your pin in a clone of the repository:
+
+```sh
+git diff bf63db9cb455c80857a3f38089a7bd30f5a3128c NEW_COMMIT -- action.yml ci/gitlab.yml
+```
+
+If you accept the changes, pin the full 40-character commit ID. Do not use a
+branch or tag name, because it can move to code that you have not reviewed.
 
 ## GitLab CI
 
