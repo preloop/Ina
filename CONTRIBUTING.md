@@ -27,7 +27,10 @@ go test ./...
 - `scripts/test-installer.sh` tests the release build and the installer. It
   needs macOS as well, and uses a disposable key.
 
-`testdata/pentest/vulnapp` is vulnerable on purpose. Never deploy it.
+`testdata/pentest/vulnapp` and the programs in
+`internal/pentest/testdata/benchmark` are vulnerable on purpose. Never deploy
+them. Tune prompts on the open part of the benchmark only, and see
+[the benchmark](docs/benchmark.md#the-held-out-part) before you change one.
 
 ## Rules for changes
 

@@ -177,7 +177,7 @@ func (s openAIServer) describe(ctx context.Context, id string) (LocalModelInfo, 
 	}
 	for _, m := range models {
 		if m.id == id {
-			return LocalModelInfo{Name: m.label, id: m.id, ParameterSize: m.parameters, Quantization: m.quantization, ContextLength: m.context}, nil
+			return LocalModelInfo{Name: m.label, id: m.id, Kind: "local", Seeded: true, ParameterSize: m.parameters, Quantization: m.quantization, ContextLength: m.context}, nil
 		}
 	}
 	return LocalModelInfo{}, errors.New("the model server no longer offers the selected model")
@@ -190,7 +190,7 @@ func (s openAIServer) generate(ctx context.Context, info LocalModelInfo, g Gener
 	}
 	body := map[string]any{
 		"model": info.id, "stream": false, "messages": append(messages, map[string]string{"role": "user", "content": g.Prompt}),
-		"max_tokens": g.MaxTokens, "temperature": 0, "seed": 1,
+		"max_tokens": g.MaxTokens, "temperature": 0, "seed": g.seed(),
 	}
 	if g.Schema != nil {
 		body["response_format"] = map[string]any{"type": "json_schema", "json_schema": map[string]any{
@@ -226,7 +226,7 @@ func (s openAIServer) generate(ctx context.Context, info LocalModelInfo, g Gener
 	choice := response.Choices[0]
 	return GenerationResult{
 		Text: choice.Message.Content, PromptTokens: response.Usage.Prompt, OutputTokens: response.Usage.Completion,
-		Truncated: choice.Reason == "length",
+		Truncated: choice.Reason == "length", Model: metadataModel(response.Model),
 	}, nil
 }
 

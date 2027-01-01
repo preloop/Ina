@@ -16,7 +16,9 @@ In scope are the CLI, the installer, the control pack format and the CI
 integrations in this repository. Reports about the hosted service at ina.sh
 can use the same channel.
 
-`testdata/pentest/vulnapp` is vulnerable on purpose and is out of scope.
+`testdata/pentest/vulnapp` and the programs in
+`internal/pentest/testdata/benchmark` are vulnerable on purpose and are out of
+scope.
 
 ## Release signing key
 

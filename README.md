@@ -96,7 +96,7 @@ Run `ina --help` for the full list.
 | `ina agents` | Check coding agent settings and instructions | [Agent checks](docs/agents.md) |
 | `ina controls`, `ina catalog` | Evaluate a control file and print the control catalog | [Control format](docs/control-v2.md), [catalog](docs/catalog.md) |
 | `ina readiness` | Keep a SOC 2 readiness worksheet and prepare a reviewer package | [Readiness](docs/readiness.md) |
-| `ina pentest` | Review your own application with rules, an optional local model and a few probes of a loopback instance | [Local assessment](docs/pentest.md) |
+| `ina pentest` | Review your own application with rules, models you choose and a few probes of a loopback instance, and count how models do on synthetic programs | [Assessment](docs/pentest.md), [benchmark](docs/benchmark.md) |
 | `ina engagement` | Record an outside assessment, its signed findings and their retest | [Outside reviewers](docs/engagements.md) |
 | `ina governance` | Compare recorded agent decisions with a declared policy | [Governance](docs/governance.md) |
 | `ina evidence` | Turn a test record into a page for buyers | [Buyer report](docs/buyer.md) |
@@ -126,6 +126,9 @@ option or an answer from you:
   Claude Code uses your account and can cost money.
 - `ina pentest --agent local` sends source excerpts to a model on this
   machine, or to a remote server that you name, after a typed confirmation.
+  `--reviewer` can add the installed Claude Code or Codex, or an
+  OpenAI-compatible endpoint. Each asks on every run and names the host that
+  receives the excerpts. `--yes` does not answer that.
 - Both can look up model sizes at ollama.com, have Ollama download a model, or
   run the official Ollama installer. Each asks first and defaults to no.
 - `ina pentest --dynamic` sends GET requests to a loopback address.
