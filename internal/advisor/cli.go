@@ -11,6 +11,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -33,6 +34,8 @@ type CLIModel struct {
 	info    LocalModelInfo
 	model   string
 	servers []string
+	// route reads the destination again. It can change while a run lasts.
+	route func() (string, []string, error)
 }
 
 // Info names the tool, the model and where prompts go.
@@ -46,6 +49,7 @@ const (
 var (
 	codexModel  = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)?$`)
 	cliVersion  = regexp.MustCompile(`\b\d+\.\d+\.\d+\b`)
+	variable    = regexp.MustCompile(`^[A-Z0-9_]{1,80}$`)
 	errToolUsed = errors.New("the tool used something other than text, so its answer was not accepted")
 )
 
@@ -93,13 +97,16 @@ func openCLI(ctx context.Context, r CLIRequest, dir string, system []string, etc
 		return nil, fmt.Errorf("no trusted installation of %s was found", product)
 	}
 	cli.product = product
-	var destination string
+	m.route = func() (string, []string, error) {
+		address, err := claudeDestination(home, etc)
+		return address, nil, err
+	}
 	if r.Kind == "codex" {
 		cli.overrides = []string{"CODEX_", "OPENAI_"}
-		destination, m.servers, err = codexDestination(home, etc)
-	} else {
-		destination, err = claudeDestination(home, etc)
+		m.route = func() (string, []string, error) { return codexDestination(home, etc) }
 	}
+	destination, servers, err := m.route()
+	m.servers = servers
 	if err != nil {
 		return nil, err
 	}
@@ -171,9 +178,24 @@ func (m *CLIModel) checkCodex(ctx context.Context) error {
 	return nil
 }
 
+// unmoved confirms that prompts still go where the question said.
+func (m *CLIModel) unmoved() error {
+	address, servers, err := m.route()
+	if err != nil {
+		return err
+	}
+	if address != m.info.Endpoint || !slices.Equal(servers, m.servers) {
+		return fmt.Errorf("the configuration of %s changed after you answered, so nothing more was sent", m.info.Server)
+	}
+	return nil
+}
+
 // Prepare proves once, before any code is sent, that Codex cannot read its
 // own working directory. Claude Code has an option for no tools at all.
 func (m *CLIModel) Prepare(ctx context.Context) error {
+	if err := m.unmoved(); err != nil {
+		return err
+	}
 	if m.info.Kind != "codex" {
 		return nil
 	}
@@ -194,6 +216,9 @@ func (m *CLIModel) Prepare(ctx context.Context) error {
 func (m *CLIModel) Generate(ctx context.Context, g Generation) (GenerationResult, error) {
 	if g.Prompt == "" || g.Timeout <= 0 {
 		return GenerationResult{}, errors.New("invalid generation request")
+	}
+	if err := m.unmoved(); err != nil {
+		return GenerationResult{}, err
 	}
 	if m.info.Kind == "codex" {
 		return m.codex(ctx, g, nil)
@@ -359,14 +384,55 @@ func origin(address string) (string, error) {
 	return u.Scheme + "://" + u.Host, nil
 }
 
+// library is where macOS keeps settings an organization installs.
+var library = "/Library"
+
+// profiled refuses when a device profile configures a tool. Such a profile
+// wins over every file, and Ina does not read its format.
+func profiled(name, product string) error {
+	dir := filepath.Join(library, "Managed Preferences")
+	for _, pattern := range []string{filepath.Join(dir, name), filepath.Join(dir, "*", name)} {
+		if found, err := filepath.Glob(pattern); err != nil || len(found) > 0 {
+			return fmt.Errorf("a device profile configures %s, so the destination is not known", product)
+		}
+	}
+	return nil
+}
+
+// claudeProviders are the services Claude Code can use instead of its own.
+var claudeProviders = []struct{ use, address, name string }{
+	{"CLAUDE_CODE_USE_BEDROCK", "ANTHROPIC_BEDROCK_BASE_URL", "Amazon Bedrock"},
+	{"CLAUDE_CODE_USE_VERTEX", "ANTHROPIC_VERTEX_BASE_URL", "Google Vertex AI"},
+	{"CLAUDE_CODE_USE_FOUNDRY", "ANTHROPIC_FOUNDRY_BASE_URL", "Microsoft Foundry"},
+}
+
+// claudeTools are settings that only look like the choice of a provider.
+var claudeTools = []string{"CLAUDE_CODE_USE_NATIVE_FILE_SEARCH", "CLAUDE_CODE_USE_POWERSHELL_TOOL"}
+
 // claudeDestination reads where the configuration of Claude Code sends
-// prompts. Settings of an organization win over those of the user.
+// prompts. Settings of an organization win over those of the user. It fails
+// on settings it does not know that could decide the destination.
 func claudeDestination(home, etc string) (string, error) {
+	if err := profiled("com.anthropic.claudecode.plist", "Claude Code"); err != nil {
+		return "", err
+	}
+	paths := []string{filepath.Join(home, ".claude", "settings.json")}
+	for _, dir := range []string{filepath.Join(library, "Application Support", "ClaudeCode"), filepath.Join(etc, "claude-code")} {
+		paths = append(paths, filepath.Join(dir, "managed-settings.json"))
+		entries, err := os.ReadDir(filepath.Join(dir, "managed-settings.d"))
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return "", errors.New("the settings of the organization for Claude Code could not be read, so the destination is not known")
+		}
+		for _, entry := range entries {
+			if strings.HasSuffix(entry.Name(), ".json") {
+				paths = append(paths, filepath.Join(dir, "managed-settings.d", entry.Name()))
+			}
+		}
+	}
+	// The copy of the settings an organization serves from its account.
+	paths = append(paths, filepath.Join(home, ".claude", "remote-settings.json"))
 	env := map[string]string{}
-	for _, path := range []string{
-		filepath.Join(home, ".claude", "settings.json"),
-		"/Library/Application Support/ClaudeCode/managed-settings.json", filepath.Join(etc, "claude-code", "managed-settings.json"),
-	} {
+	for _, path := range paths {
 		data, err := readUserFile(path)
 		if err != nil {
 			return "", err
@@ -384,16 +450,39 @@ func claudeDestination(home, etc string) (string, error) {
 			env[key] = fmt.Sprint(value)
 		}
 	}
-	on := func(key string) bool { return env[key] != "" && env[key] != "0" && env[key] != "false" }
+	unknown := func(key string) error {
+		if !variable.MatchString(key) {
+			key = "a variable"
+		}
+		return fmt.Errorf("the settings of Claude Code use %s in a way Ina does not know, so the destination is not known", key)
+	}
+	name, address := "", env["ANTHROPIC_BASE_URL"]
+	known := slices.Clone(claudeTools)
+	known = append(known, "ANTHROPIC_BASE_URL")
+	for _, p := range claudeProviders {
+		known = append(known, p.use, p.address)
+		switch strings.ToLower(env[p.use]) {
+		case "", "0", "false", "no", "off":
+		case "1", "true", "yes", "on":
+			if name != "" {
+				return "", unknown(p.use)
+			}
+			name, address = p.name, env[p.address]
+		default:
+			return "", unknown(p.use)
+		}
+	}
+	for key, value := range env {
+		decides := strings.HasPrefix(key, "CLAUDE_CODE_USE_") || strings.HasPrefix(key, "ANTHROPIC_") && strings.HasSuffix(key, "_URL")
+		if decides && value != "" && !slices.Contains(known, key) {
+			return "", unknown(key)
+		}
+	}
 	switch {
-	case on("CLAUDE_CODE_USE_BEDROCK"):
-		return "Amazon Bedrock", nil
-	case on("CLAUDE_CODE_USE_VERTEX"):
-		return "Google Vertex AI", nil
-	case on("CLAUDE_CODE_USE_FOUNDRY"):
-		return "Microsoft Foundry", nil
-	case env["ANTHROPIC_BASE_URL"] != "":
-		return origin(env["ANTHROPIC_BASE_URL"])
+	case address != "":
+		return origin(address)
+	case name != "":
+		return name, nil
 	}
 	return "https://api.anthropic.com", nil
 }
@@ -401,8 +490,14 @@ func claudeDestination(home, etc string) (string, error) {
 // codexDestination reads where the configuration of Codex sends prompts and
 // which MCP servers must be switched off.
 func codexDestination(home, etc string) (string, []string, error) {
+	if err := profiled("com.openai.codex.plist", "Codex"); err != nil {
+		return "", nil, err
+	}
 	var bodies []string
-	for _, path := range []string{filepath.Join(etc, "codex", "config.toml"), filepath.Join(home, ".codex", "config.toml")} {
+	// The file of an organization comes last, since it wins over the user's.
+	for _, path := range []string{
+		filepath.Join(etc, "codex", "config.toml"), filepath.Join(home, ".codex", "config.toml"), filepath.Join(etc, "codex", "managed_config.toml"),
+	} {
 		data, err := readUserFile(path)
 		if err != nil {
 			return "", nil, err

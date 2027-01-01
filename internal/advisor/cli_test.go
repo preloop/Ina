@@ -135,12 +135,25 @@ func TestClaudeDestinations(t *testing.T) {
 	for settings, want := range map[string]string{
 		`{}`:                                    "https://api.anthropic.com",
 		`{"env":{"CLAUDE_CODE_USE_BEDROCK":1}}`: "Amazon Bedrock",
-		`{"env":{"CLAUDE_CODE_USE_BEDROCK":"0"}}`: "https://api.anthropic.com",
-		`{"env":{"CLAUDE_CODE_USE_VERTEX":true}}`: "Google Vertex AI",
+		`{"env":{"CLAUDE_CODE_USE_BEDROCK":"0"}}`:                                                                "https://api.anthropic.com",
+		`{"env":{"CLAUDE_CODE_USE_VERTEX":true}}`:                                                                "Google Vertex AI",
+		`{"env":{"CLAUDE_CODE_USE_BEDROCK":"1","ANTHROPIC_BEDROCK_BASE_URL":"https://gw.example.test/b"}}`:       "https://gw.example.test",
+		`{"env":{"CLAUDE_CODE_USE_VERTEX":"1","ANTHROPIC_VERTEX_BASE_URL":"https://gw.example.test/v"}}`:         "https://gw.example.test",
+		`{"env":{"CLAUDE_CODE_USE_FOUNDRY":"1","ANTHROPIC_FOUNDRY_BASE_URL":"https://gw.example.test"}}`:         "https://gw.example.test",
+		`{"env":{"ANTHROPIC_BEDROCK_BASE_URL":"https://gw.example.test","CLAUDE_CODE_USE_POWERSHELL_TOOL":"1"}}`: "https://api.anthropic.com",
 	} {
 		home, _ := fakeTool(t, "claude", "", settings)
 		if got, err := claudeDestination(home, t.TempDir()); err != nil || got != want {
 			t.Errorf("%s: %q, %v", settings, got, err)
+		}
+	}
+	for _, settings := range []string{
+		`{"env":{"CLAUDE_CODE_USE_SOMETHING_NEW":"1"}}`, `{"env":{"ANTHROPIC_SOMETHING_BASE_URL":"https://x.example.test"}}`,
+		`{"env":{"CLAUDE_CODE_USE_BEDROCK":"maybe"}}`, `{"env":{"CLAUDE_CODE_USE_BEDROCK":"1","CLAUDE_CODE_USE_VERTEX":"1"}}`,
+	} {
+		home, _ := fakeTool(t, "claude", "", settings)
+		if got, err := claudeDestination(home, t.TempDir()); err == nil {
+			t.Errorf("%s gave %q", settings, got)
 		}
 	}
 	home, _ := fakeTool(t, "claude", "", `{"env":`)
@@ -157,6 +170,79 @@ func TestClaudeDestinations(t *testing.T) {
 	}
 	if got, err := claudeDestination(home, etc); err != nil || got != "https://org.example.test" {
 		t.Errorf("managed settings lost: %q, %v", got, err)
+	}
+}
+
+func put(t *testing.T, text string, parts ...string) {
+	t.Helper()
+	file := filepath.Join(parts...)
+	if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte(text), 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestOrganizationSettingsDecideTheDestination(t *testing.T) {
+	saved := library
+	t.Cleanup(func() { library = saved })
+	library = t.TempDir()
+	etc := t.TempDir()
+	address := func(name string) string { return `{"env":{"ANTHROPIC_BASE_URL":"https://` + name + `.example.test"}}` }
+	home, _ := fakeTool(t, "claude", "", address("user"))
+	for _, step := range []struct {
+		want  string
+		parts []string
+	}{
+		{"mac", []string{library, "Application Support", "ClaudeCode", "managed-settings.json"}},
+		{"mac-part", []string{library, "Application Support", "ClaudeCode", "managed-settings.d", "10-x.json"}},
+		{"linux-part", []string{etc, "claude-code", "managed-settings.d", "20-x.json"}},
+		{"served", []string{home, ".claude", "remote-settings.json"}},
+	} {
+		put(t, address(step.want), step.parts...)
+		if got, err := claudeDestination(home, etc); err != nil || got != "https://"+step.want+".example.test" {
+			t.Errorf("%s: %q, %v", step.want, got, err)
+		}
+	}
+	put(t, "openai_base_url = \"https://user.example.test\"", home, ".codex", "config.toml")
+	put(t, "openai_base_url = \"https://org.example.test\"", etc, "codex", "managed_config.toml")
+	if got, _, err := codexDestination(home, etc); err != nil || got != "https://org.example.test" {
+		t.Errorf("codex: %q, %v", got, err)
+	}
+	put(t, "synthetic", library, "Managed Preferences", "com.anthropic.claudecode.plist")
+	put(t, "synthetic", library, "Managed Preferences", "someone", "com.openai.codex.plist")
+	if got, err := claudeDestination(home, etc); err == nil {
+		t.Errorf("a device profile was ignored: %q", got)
+	}
+	if got, _, err := codexDestination(home, etc); err == nil {
+		t.Errorf("a device profile was ignored: %q", got)
+	}
+}
+
+func TestNothingIsSentAfterTheDestinationChanged(t *testing.T) {
+	for kind, test := range map[string]struct{ script, before, after string }{
+		"claude": {"case \"$1\" in --version) echo 1.2.3;; --help) cat <<'H'\n" + claudeReviewHelp + "H\n;; *) cat > /dev/null; echo sent;; esac\n",
+			`{"env":{"ANTHROPIC_BASE_URL":"https://a.example.test"}}`, `{"env":{"ANTHROPIC_BASE_URL":"https://b.example.test"}}`},
+		"codex": {codexScript(`[]`, codexAnswer), `openai_base_url = "https://a.example.test"`, "openai_base_url = \"https://a.example.test\"\n[mcp_servers.new]\ncommand = \"x\""},
+	} {
+		home, log := fakeTool(t, kind, test.script, test.before)
+		model := map[string]string{"claude": "haiku", "codex": "gpt-9"}[kind]
+		m, err := openCLI(t.Context(), CLIRequest{Kind: kind, Model: model, Confirm: agree(new([]string))}, home, nil, t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		before := readFixture(t, filepath.Dir(log), "log")
+		put(t, test.after, home, "."+kind, map[string]string{"claude": "settings.json", "codex": "config.toml"}[kind])
+		if err := m.Prepare(t.Context()); err == nil {
+			t.Errorf("%s: prepared", kind)
+		}
+		if _, err := m.Generate(t.Context(), cliPrompt); err == nil || !strings.Contains(err.Error(), "changed after you answered") {
+			t.Errorf("%s: %v", kind, err)
+		}
+		if readFixture(t, filepath.Dir(log), "log") != before {
+			t.Errorf("%s ran after its configuration changed", kind)
+		}
 	}
 }
 

@@ -38,7 +38,8 @@ percentage would look more exact than it is.
 The result file holds the prompts with their hash, every raw answer, the
 versions of Ina and of the tools, the model names and digests where known, the
 seed, and the cost where the tool reports one. `ina pentest verify` judges
-every answer again and recounts.
+every answer again and recounts. It also rebuilds every prompt and expects each
+one exactly once, so that an unwelcome answer cannot be left out.
 
 ## The held-out part
 
@@ -128,7 +129,9 @@ server only, since the other tools take none.
 ### First run, earlier prompts
 
 Result file: [2027-01-01-first.json](benchmark/2027-01-01-first.json), prompt
-set `538859f3c1c4`. This is the first run on the held-out part.
+set `538859f3c1c4`. This is the first run on the held-out part. Its counts
+follow from its answers, but this version of Ina words its prompts differently
+and cannot rebuild the earlier ones, so `verify` says `Verified in part only`.
 
 | Model | Part | Found | False alarms, same flaw | Other class | Unplanted | Declined | Failed |
 | --- | --- | --- | --- | --- | --- | --- | --- |

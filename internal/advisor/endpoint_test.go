@@ -68,3 +68,17 @@ func TestEndpointRefusals(t *testing.T) {
 		}
 	}
 }
+
+func TestEndpointRefusesTheKey(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusUnauthorized) }))
+	defer server.Close()
+	for key, want := range map[string]string{"synthetic-key": "did not accept the key", "": "Ina sends none"} {
+		m, err := OpenEndpoint(EndpointRequest{URL: server.URL, Model: "m", Key: key})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := m.Generate(t.Context(), Generation{Prompt: "p", ContextTokens: 4096, MaxTokens: 10, Timeout: 5 * time.Second}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("key %t: %v", key != "", err)
+		}
+	}
+}

@@ -41,7 +41,7 @@ func OpenEndpoint(r EndpointRequest) (*LocalModel, error) {
 	loopback := err == nil && ip.IsLoopback()
 	server := endpointServer{openAIServer{base: base, product: productOther, client: remoteClient(u.Scheme == "https")}, r.Key}
 	return &LocalModel{server: server, info: LocalModelInfo{
-		Name: r.Model, id: r.Model, Endpoint: base, LAN: !loopback, Server: productOther, Kind: "endpoint", Seeded: true,
+		Name: "endpoint/" + r.Model, id: r.Model, Endpoint: base, LAN: !loopback, Server: productOther, Kind: "endpoint", Seeded: true,
 	}}, nil
 }
 
@@ -112,6 +112,9 @@ func (s endpointServer) generate(ctx context.Context, info LocalModelInfo, g Gen
 		delete(body, "seed")
 		body["max_completion_tokens"] = g.MaxTokens + hiddenTokens
 		err = post()
+	}
+	if s.key != "" && errors.As(err, &rejected) && (rejected.code == http.StatusUnauthorized || rejected.code == http.StatusForbidden) {
+		return GenerationResult{}, errors.New("the endpoint did not accept the key")
 	}
 	if err != nil {
 		return GenerationResult{}, err
