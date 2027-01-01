@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -47,6 +48,14 @@ type LocalModelInfo struct {
 	ContextLength int    `json:"context_length,omitempty"`
 	WasRunning    bool   `json:"was_running"`
 	Server        string `json:"server,omitempty"`
+	// Kind is the way the model is reached: local, claude, codex or endpoint.
+	Kind string `json:"kind,omitempty"`
+	// Version is the version of the command-line tool that was run.
+	Version string `json:"version,omitempty"`
+	// Digest identifies the model file, when the server reports one.
+	Digest string `json:"digest,omitempty"`
+	// Seeded means that the seed of a run reaches the model.
+	Seeded bool `json:"seeded"`
 
 	id       string
 	thinking bool
@@ -54,10 +63,10 @@ type LocalModelInfo struct {
 
 // Transport says how content reaches the server, for consent and reports.
 func (i LocalModelInfo) Transport() string {
-	if strings.HasPrefix(i.Endpoint, "https:") {
-		return "HTTPS"
+	if strings.HasPrefix(i.Endpoint, "http:") {
+		return "plain HTTP"
 	}
-	return "plain HTTP"
+	return "HTTPS"
 }
 
 // LocalModel sends bounded prompts to one verified local model.
@@ -74,14 +83,28 @@ type Generation struct {
 	ContextTokens int
 	MaxTokens     int
 	Timeout       time.Duration
+	// Seed is used by servers that accept one. 0 means 1.
+	Seed int
 }
 
-// GenerationResult is untrusted model output with the counts Ollama reported.
+func (g Generation) seed() int { return max(g.Seed, 1) }
+
+// GenerationResult is untrusted model output with the counts the server or
+// tool reported.
 type GenerationResult struct {
 	Text         string
 	PromptTokens int
 	OutputTokens int
 	Truncated    bool
+	// Model is the name the provider reported for the model that answered.
+	Model string
+	// CostUSD is the cost the tool reported. Nil means it reported none.
+	CostUSD *float64
+	// ToolAttempts counts refused tool calls of a command-line tool.
+	ToolAttempts int
+	// OwnPrompt means the count includes instructions the tool added itself,
+	// so it cannot be compared with the context Ina planned for.
+	OwnPrompt bool
 }
 
 // OpenLocalModel finds and selects a model as described in LocalRequest: the
@@ -127,7 +150,7 @@ func (m *LocalModel) Placement(ctx context.Context) string {
 func (s ollamaServer) generate(ctx context.Context, info LocalModelInfo, g Generation) (GenerationResult, error) {
 	body := map[string]any{
 		"model": info.Name, "stream": false, "prompt": g.Prompt,
-		"options": map[string]any{"num_ctx": g.ContextTokens, "num_predict": g.MaxTokens, "temperature": 0, "seed": 1},
+		"options": map[string]any{"num_ctx": g.ContextTokens, "num_predict": g.MaxTokens, "temperature": 0, "seed": g.seed()},
 	}
 	if g.System != "" {
 		body["system"] = g.System
@@ -155,7 +178,7 @@ func (s ollamaServer) generate(ctx context.Context, info LocalModelInfo, g Gener
 	}
 	return GenerationResult{
 		Text: response.Response, PromptTokens: response.PromptEval, OutputTokens: response.Eval,
-		Truncated: response.DoneReason == "length",
+		Truncated: response.DoneReason == "length", Model: response.Model,
 	}, nil
 }
 
@@ -187,6 +210,7 @@ func (s ollamaServer) describe(ctx context.Context, model string) (LocalModelInf
 		Name: model, id: model, thinking: slices.Contains(response.Capabilities, "thinking"),
 		Family: metadataLabel(response.Details.Family), ParameterSize: metadataLabel(response.Details.ParameterSize),
 		Quantization: metadataLabel(response.Details.Quantization),
+		Kind:         "local", Seeded: true,
 	}
 	for key, value := range response.ModelInfo {
 		if n, ok := value.(float64); ok && strings.HasSuffix(key, ".context_length") && n >= 1 && n <= 1<<24 {
@@ -195,6 +219,36 @@ func (s ollamaServer) describe(ctx context.Context, model string) (LocalModelInf
 	}
 	return info, nil
 }
+
+// Identify adds the digest of the model file to the metadata, so that a
+// report can name exactly what ran. Servers other than Ollama report none.
+func (m *LocalModel) Identify(ctx context.Context) {
+	if server, ok := m.server.(ollamaServer); ok {
+		m.info.Digest = server.digest(ctx, m.info.Name)
+	}
+}
+
+// digest reads the identity of an installed model from the model list. It is
+// empty when the server does not give a well-formed one.
+func (s ollamaServer) digest(ctx context.Context, model string) string {
+	var response struct {
+		Models []struct {
+			Name   string `json:"name"`
+			Digest string `json:"digest"`
+		} `json:"models"`
+	}
+	if s.request(ctx, 5*time.Second, http.MethodGet, "/api/tags", nil, &response) != nil {
+		return ""
+	}
+	for _, m := range response.Models {
+		if m.Name == model && digestText.MatchString(m.Digest) {
+			return m.Digest
+		}
+	}
+	return ""
+}
+
+var digestText = regexp.MustCompile(`^(sha256:)?[0-9a-f]{64}$`)
 
 func metadataLabel(value string) string {
 	if len(value) > 32 || !modelID.MatchString(value) {

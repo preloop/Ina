@@ -10,6 +10,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
@@ -31,6 +32,18 @@ type claudeSession struct {
 type claudeCLI struct {
 	path, home string
 	binary     os.FileInfo
+	// product names the tool in errors. Empty means Claude Code.
+	product string
+	// overrides are the environment prefixes that would change the account
+	// or the address the tool uses. Empty means those of Claude Code.
+	overrides []string
+}
+
+func (c claudeCLI) name() string {
+	if c.product == "" {
+		return "Claude Code"
+	}
+	return c.product
 }
 
 func findClaude() *claudeCLI {
@@ -73,6 +86,11 @@ func installedClaude(path, home string) *claudeCLI {
 	return &claudeCLI{path: path, home: home, binary: info}
 }
 
+// darwinAdmin is the group ID of admin on macOS.
+const darwinAdmin = 80
+
+const homebrew = "/opt/homebrew"
+
 // Trust the system and the invoking account's installation, including the
 // resolved symlink target. Reject executables and working directories in Git
 // worktrees and directories writable by other users, except system temp roots.
@@ -86,12 +104,19 @@ func trustedClaudePath(path string, directory bool) bool {
 		if err != nil || info.IsDir() != directory || (!directory && !info.Mode().IsRegular()) {
 			return false
 		}
-		owner := info.Sys().(*syscall.Stat_t).Uid
+		stat := info.Sys().(*syscall.Stat_t)
+		owner, writable := stat.Uid, info.Mode().Perm()&0022
+		// On macOS members of the admin group can become root, and Homebrew
+		// lets that group write its directories.
+		if directory && runtime.GOOS == "darwin" && stat.Gid == darwinAdmin {
+			writable &^= 0020
+		}
 		if (owner != 0 && owner != uid) ||
-			(info.Mode().Perm()&0022 != 0 && !(directory && owner == 0 && info.Mode()&os.ModeSticky != 0)) {
+			(writable != 0 && !(directory && owner == 0 && info.Mode()&os.ModeSticky != 0)) {
 			return false
 		}
-		if directory {
+		// Homebrew keeps its own prefix as a Git checkout.
+		if directory && path != homebrew {
 			if _, err := os.Lstat(filepath.Join(path, ".git")); !errors.Is(err, os.ErrNotExist) {
 				return false
 			}
@@ -208,33 +233,58 @@ func (s *claudeSession) explain(ctx context.Context, results []controlResult) ([
 }
 
 func (c claudeCLI) run(ctx context.Context, timeout time.Duration, limit int, input string, args ...string) (string, error) {
+	output, err := c.runIn(ctx, timeout, limit, input, nil, args...)
+	if err != nil {
+		return "", err
+	}
+	return output, nil
+}
+
+// errCLIFailed means that the tool ran and reported a failure. Its output is
+// returned with it, because both tools explain failures there.
+var errCLIFailed = errors.New("command failed")
+
+// runIn runs the tool in a new empty directory that holds only files.
+func (c claudeCLI) runIn(ctx context.Context, timeout time.Duration, limit int, input string, files map[string]string, args ...string) (string, error) {
+	name := c.name()
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
 	if !trustedClaudePath(c.path, false) || !trustedClaudePath(c.home, true) {
-		return "", errors.New("Claude Code installation is no longer trusted")
+		return "", errors.New(name + " installation is no longer trusted")
 	}
 	info, err := os.Lstat(c.path)
 	if err != nil || !os.SameFile(info, c.binary) || info.Size() != c.binary.Size() || info.ModTime() != c.binary.ModTime() {
-		return "", errors.New("Claude Code installation changed")
+		return "", errors.New(name + " installation changed")
+	}
+	prefixes := c.overrides
+	if len(prefixes) == 0 {
+		prefixes = []string{"CLAUDE_", "CLAUDECODE", "ANTHROPIC_"}
 	}
 	// Fail closed if removing environment-based Claude configuration could
 	// change the account, routing or managed behavior selected by the operator.
 	for _, entry := range os.Environ() {
-		name, _, _ := strings.Cut(entry, "=")
-		if strings.HasPrefix(name, "CLAUDE_") || strings.HasPrefix(name, "CLAUDECODE") || strings.HasPrefix(name, "ANTHROPIC_") {
-			return "", errors.New("Claude Code environment overrides are unsupported")
+		variable, _, _ := strings.Cut(entry, "=")
+		for _, prefix := range prefixes {
+			if strings.HasPrefix(variable, prefix) {
+				return "", errors.New(name + " environment overrides are unsupported")
+			}
 		}
 	}
 	base, err := filepath.EvalSymlinks(os.TempDir())
 	if err != nil || !trustedClaudePath(base, true) || hasClaudeWorkspaceConfig(base) {
-		return "", errors.New("could not verify the isolated Claude Code directory")
+		return "", errors.New("could not verify the isolated " + name + " directory")
 	}
 	work, err := os.MkdirTemp(base, "ina-claude-")
 	if err != nil {
-		return "", errors.New("could not create an isolated Claude Code directory")
+		return "", errors.New("could not create an isolated " + name + " directory")
 	}
 	defer os.RemoveAll(work)
+	for file, content := range files {
+		if err := os.WriteFile(filepath.Join(work, file), []byte(content), 0600); err != nil {
+			return "", errors.New("could not create an isolated " + name + " directory")
+		}
+	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, c.path, args...)
@@ -247,20 +297,20 @@ func (c claudeCLI) run(ctx context.Context, timeout time.Duration, limit int, in
 	cmd.WaitDelay = time.Second
 	err = cmd.Run()
 	if output.Len() > limit {
-		return "", errors.New("Claude Code response exceeded the output limit")
+		return "", errors.New(name + " response exceeded the output limit")
 	}
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}
 	if err != nil {
-		return "", errors.New("Claude Code command failed")
+		return output.String(), fmt.Errorf("%s %w", name, errCLIFailed)
 	}
 	return output.String(), nil
 }
 
 func hasClaudeWorkspaceConfig(dir string) bool {
 	for {
-		for _, name := range []string{".claude", ".mcp.json", "CLAUDE.md", "CLAUDE.local.md"} {
+		for _, name := range []string{".claude", ".mcp.json", "CLAUDE.md", "CLAUDE.local.md", ".codex", "AGENTS.md", "AGENTS.override.md"} {
 			if _, err := os.Lstat(filepath.Join(dir, name)); !errors.Is(err, os.ErrNotExist) {
 				return true
 			}
